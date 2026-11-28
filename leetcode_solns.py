@@ -267,10 +267,35 @@ class Solution(object):
         return result
 
 # ------------------------------------------------- 
-# 121. Best Time to Buy and Sell Stock
+# 121. Best Time to Buy and Sell Stock - You are given an array prices where prices[i] is the price of a given stock 
+     # on the ith day. You want to maximize your profit by choosing a single day to buy one stock and 
+     # choosing a different day in the future to sell that stock.Return the maximum profit you can achieve from
+                        # this transaction. If you cannot achieve any profit, return 0.
+                        
+class Solution:         # Brute Force - Time - O(N ^ 2)     <- Guarenteed TLE for bigger I/p's
+    def maxProfit(self, prices: list[int]) -> int:
+        N = len(prices)
+        max_profit = float('-inf')
+        for i in range(N):
+            for j in range(i, N):
+                max_profit = max(max_profit, prices[j] - prices[i])
+        return max_profit
 
-class Solution(object):
-    def maxProfit(self, prices):
+                        # Optimal Approach - Using DP   |   Time - O(N), Space - O(1)
+    def maxProfit(self, prices: list[int]) -> int:
+        if len(prices) < 2:
+            return 0
+        N =  len(prices)
+        max_profit = 0
+        minimal = prices[0]
+        for i in range(1, N):
+            cost = prices[i] - minimal
+            max_profit = max(max_profit, cost)
+            minimal = min(minimal, prices[i])   # While moving updaing the minimal cost
+        return max_profit
+
+                        # Another Soln.
+    def maxProfit_Optimal(self, prices):
         max_profit = 0
         min_price = float('inf')
         
@@ -4644,12 +4669,93 @@ class Solution:
             return -1
 
 # -----------------------------------------------------------------------------------------------------------
+# 2149: Rearrange Array Elements by Sign - A 0-indexed integer array nums of even length n, 
+      # containing an equal count of positive ($n/2$) and negative ($n/2$) integers (no zeros).
+      # Output: A new array of length n where: Positive numbers occupy all even indices (0, 2, 4,...).
+      #         Negative numbers occupy all odd indices (1, 3, 5,...).
+      #         Relative order among positives is preserved, and relative order among negatives is preserved.
 
+                            # Brute Force Soln. - Time - O(2N), Space - O(N)
+class Solution:
+    def rearrangeArray(self, nums: list[int]) -> list[int]:
+        N = len(nums)
+        pos = []
+        neg = []
+        for i in range(N):
+            if nums[i] < 0:
+                neg.append(nums[i])
+            else:
+                pos.append(nums[i])
+        for i in range(N // 2):
+            nums[2 * i] = pos[i]
+            nums[2 * i + 1] = neg[i]
+        return nums
 
+                            # Optimal Soln. - Time - O(N), Space - O(N)
+    def rearrangeArray(self, nums: list[int]) -> list[int]:
+        N = len(nums)
+        ans = [0] * N
+        pos_idx = 0
+        neg_idx = 1
+        for i in range(N):
+            if nums[i] < 0:
+                ans[neg_idx] = nums[i]
+                neg_idx += 2
+            else:
+                ans[pos_idx] = nums[i]
+                pos_idx += 2
+        return ans
 
+# -----------------------------------------------------------------------------------------------------------------
+# 3360. Stone Removal Game - Alice and Bob take turns removing stones from a pile of size n, with Alice going first. 
+        # Alice removes 10 stones on turn 1, and each subsequent move removes 1 fewer stone than the previous turn. 
+        # The first player unable to make a move loses. Return true if Alice wins, or false otherwise.
 
+class Solution:                             # Time - O(N), Space - O(1)
+    def canAliceWin(self, n: int) -> bool:
+        pile = n - 10
+        if pile < 0:
+            return False
+        if pile == 0:
+            return True
+        Flag = False        #Bob's Turn
+        prev = 10
+        while pile > 0:
+            curr = prev - 1
+            if curr <= pile:
+                if Flag:
+                    prev = curr
+                    pile -= curr
+                    Flag = False
+                else:
+                    prev = curr
+                    pile -= curr
+                    Flag = True
+            else:
+                return not Flag
+        return not Flag
 
+# -----------------------------------------------------------------------------------------------------------------
+# 908. Smallest Range I - gGiven an integer array nums and an integer k, you may add any integer x in [-k, k] 
+                        # to each element nums[i] at most once. The score of nums is max(nums) - min(nums).
+                        # Return the minimum possible score after performing these operations.
 
+class Solution:
+    def smallestRangeI(self, nums: list[int], k: int) -> int:
+        if not nums:
+            return 0
+        low_base = min(nums)
+        high_base = max(nums)
+
+        shifted_low = low_base + k      # The lowest number you can ever produce across the whole array is minVal - k.
+        shifted_high = high_base - k    # The highest number you can ever produce across the whole array is maxVal + k.
+
+        if shifted_low >= shifted_high: # If maxVal - minVal <= 2k, the windows of minVal and maxVal overlap, 
+            return 0                    # meaning there is at least one shared number T reachable by every element 
+                                        # (|x - T| <= k for all x). Picking T for every element gives a spread of 0.
+        return shifted_high - shifted_low
+
+# -----------------------------------------------------------------------------------------------------------------
 
 
 

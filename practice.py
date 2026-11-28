@@ -1,31 +1,26 @@
-nums = [-1, 2, 3, 4 , -3, 1, 4, -3]             # Time - O(2N), Space - O(N)
-N = len(nums)
-pos = []
-neg = []
+class Solution:
+    def subarr_rec(self, start: int, end: int, nums: list[int], output: list[list[int]]) -> list[list[int]]:
+        if start == len(nums):
+            return output
+        if end == len(nums):
+            return self.subarr_rec(start + 1, start + 1, nums, output)
 
-for i in range(N):
-    if nums[i] > 0:
-        pos.append(nums[i])
-    else:
-        neg.append(nums[i])
+        output.append(nums[start : end + 1])
+        return self.subarr_rec(start, end + 1, nums, output)
 
-if len(pos) > len(neg):
-    for i in range(len(neg)):
-        nums[2 * i] = pos[i]
-        nums[2 * i + 1] = neg[i]
+    def smallestUniqueSubarray(self, nums) -> int:
+        outputs = self.subarr_rec(0, 0, nums, [])
+        maps = {}
+        for lists in outputs:
+            if lists in maps:
+                maps[lists] += 1
+            else:
+                maps[lists] = 1
 
-    remaining_pos_idx = len(neg) * 2        # Remainning Elements in the positive elements array
-    for j in range(len(neg), len(pos)):
-        nums[remaining_pos_idx] = pos[j]
-        remaining_pos_idx += 1
-else:
-    for i in range(len(pos)):
-        nums[2 * i] = pos[i]
-        nums[2 * i + 1] = neg[i]
+        print(outputs)
 
-    remaining_pos_idx = len(pos) * 2        # Remainning Elements in the negative elements array
-    for j in range(len(pos), len(neg)):
-        nums[remaining_pos_idx] = neg[j]
-        remaining_pos_idx += 1
+# sol = Solution()
+# print(sol.smallestUniqueSubarray([2,1,2,3,3]))
 
-print(nums)
+
+
