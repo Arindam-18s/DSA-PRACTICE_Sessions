@@ -71,29 +71,26 @@ class Solution(object):
                     # Return the valid prefix we built up until index 'i'
                     return base_str[:i]
                 
-# -------------------------------------------------                    
-# Longest Substring Without Repeating Characters - leetcode - 3
+# ---------------------------------------------------------------------------------------------------------------                    
+# 3. Longest Substring Without Repeating Characters - Given a string s, find the length of the longest substring 
+                                                    # without duplicate characters.                
+class Solution:
+    def lengthOfLongestSubstring(self, s: str) -> int:
+        N = len(s)                                 # s = "abcabcbb" | Output: 3 / The answer is "abc"
+        i = 0
+        longest = 0                                # a clean Time Complexity: O(n), where n is the length of s.
+        original_index_storage = {}                # Space Complexity: O(k), where k is the number of distinct characters in s
+        for j in range(N):
+            if s[j] not in original_index_storage:
+                original_index_storage[s[j]] = j
+                longest = max(longest, j - i + 1)
+            else:
+                i = max(i, original_index_storage[s[j]] + 1)    # i should only move forward
+                original_index_storage[s[j]] = j
+                longest = max(longest, j - i + 1)
+        return longest
 
-s = "1R1T7"
-char_list = list(s)  
-answer = []
-ans = 0
-final_ans = 0
-
-for char in char_list:  
-    if char not in answer: 
-        answer.append(char)
-        ans = len(answer)
-        if ans > final_ans:
-            final_ans = ans
-    else:
-        idx = answer.index(char)
-        answer = answer[idx + 1:]
-        answer.append(char)
-
-print(final_ans)
-
-# -------------------------------------------------    
+# ----------------------------------------------------------------------------------------------------------   
 # Reverse Integer
 
 class Solution(object):
@@ -4756,14 +4753,77 @@ class Solution:
         return shifted_high - shifted_low
 
 # -----------------------------------------------------------------------------------------------------------------
+# 4126. Count Valid K-Distance Strings - given two integers n and k. A string s of length n consisting of 
+      # lowercase English letters is valid if s[i] and s[i + k] are different for every index 0 <= i < n - k.
+      # Return the number of valid strings of length n, modulo 10^9 + 7.
 
+class Solution:
+    MOD = 10 ** 9 + 7
+    def countValidStrings(self, n: int, k: int) -> int:
+        N = n
+        op = 1
+        for i in range(N):
+            curr = 26 if i < k else 25
+            op = (op * curr) % self.MOD
 
+        return op
 
+# -----------------------------------------------------------------------------------------------------------------
+# 4125. Find the Mirror Exception - An integer in nums is a Mirror Exception if reversing its digits (ignoring leading zeros) 
+      # produces an integer that is not in nums. Return the value of the Mirror Exception, or -1 if none exists.
+      # It is guaranteed that at most one distinct value in nums is a Mirror Exception, even if it appears multiple times.
 
+class Solution:
+    def findMirrorException(self, nums: list[int]) -> int:          # [19,18,18,18,91]
+        unq_nums = set(nums)                                        # [91,81,81,81,19]
+        for n in unq_nums:                                          # Ans - 18
+            ghorano_number = int(str(n)[::-1])
+            if ghorano_number not in unq_nums:
+                return n
+        return -1
 
+# -----------------------------------------------------------------------------------------------------------------
+# 1357. Apply Discount Every n Orders - Design a Cashier class for a supermarket where every n-th customer gets 
+      # a discount percent off their subtotal.
+      # -> Cashier(n, discount, products, prices): Initializes the register with discount interval n, percentage discount, 
+      # and parallel arrays of product IDs (products[i]) and prices (prices[i]).
+      # -> getBill(product, amount): Returns the final bill for a purchase (product[j] IDs and amount[j] quantities), 
+      # applying bill * ((100 - discount) / 100) on every n-th call (within 10^-5 tolerance).
 
+class Cashier:
+    def __init__(self, n: int, discount: int, products: list[int], prices: list[int]):
+        self.customer_counter = 0          # __init__: O(P) time and O(P) space, where P : number of products (len(products)).
+        self.n = n
+        self.discount = discount 
+        self.product_dict = {}
+        for i in range(len(products)):
+            self.product_dict[products[i]] = prices[i]
+            
+    def getBill(self, product: list[int], amount: list[int]) -> float:
+        self.customer_counter += 1         # getBill: O(K) time and O(1) auxiliary space, 
+        bill = 0                                    # where K is the number of items in the current order (len(product)).
+        for i in range(len(product)):
+            bill += self.product_dict[product[i]] * amount[i]
+        if self.customer_counter % self.n == 0:
+            bill = bill * ((100 - self.discount) / 100)
+        return bill
 
+# -----------------------------------------------------------------------------------------------------------------
+# 2914. Minimum Number of Changes to Make Binary String Beautiful - given a binary string s having an even length.
+      # A string is beautiful if it's possible to partition it into one or more substrings such that:
+      #   -> Each substring has an even length.       -> Each substring contains only 1's or only 0's.
+                    # You can change any character in s to 0 or 1.
+                    # Return the minimum number of changes required to make the string s beautiful.
+class Solution:                     
+    def minChanges(self, s: str) -> int:    # Time - O(N), Space - O(1)
+        no_of_changes = 0
+        for i in range(len(s)):         # "11000110001101" o/p - 3  /  Ans - "11000000001111"
+            if i % 2 != 0:
+                if s[i - 1] != s[i]:    # Main Intuition is - Any even-length block of identical characters—say 
+                    no_of_changes += 1  # length 4 ("0000") or length 6 ("111111")—can always be cut into chunks 
+        return no_of_changes            # of 2 ("00|00" or "11|11|11"). Just make the chunks of len 2 indentical
 
+# -----------------------------------------------------------------------------------------------------------------
 
 
 

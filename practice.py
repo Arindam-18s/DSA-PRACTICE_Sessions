@@ -1,26 +1,27 @@
+# 4126. Count Valid K-Distance Strings - given two integers n and k. A string s of length n consisting of 
+      # lowercase English letters is valid if s[i] and s[i + k] are different for every index 0 <= i < n - k.
+      # Return the number of valid strings of length n, modulo 10^9 + 7.
+
 class Solution:
-    def subarr_rec(self, start: int, end: int, nums: list[int], output: list[list[int]]) -> list[list[int]]:
-        if start == len(nums):
-            return output
-        if end == len(nums):
-            return self.subarr_rec(start + 1, start + 1, nums, output)
+    MOD = 10 ** 9 + 7
+    def countValidStrings(self, n: int, k: int) -> int:
+        N = n
+        op = 1
+        for i in range(N):
+            curr = 26 if i < k else 25
+            op = (op * curr) % self.MOD
 
-        output.append(nums[start : end + 1])
-        return self.subarr_rec(start, end + 1, nums, output)
+        return op
 
-    def smallestUniqueSubarray(self, nums) -> int:
-        outputs = self.subarr_rec(0, 0, nums, [])
-        maps = {}
-        for lists in outputs:
-            if lists in maps:
-                maps[lists] += 1
-            else:
-                maps[lists] = 1
+# 4125. Find the Mirror Exception - An integer in nums is a Mirror Exception if reversing its digits (ignoring leading zeros) 
+      # produces an integer that is not in nums. Return the value of the Mirror Exception, or -1 if none exists.
+      # It is guaranteed that at most one distinct value in nums is a Mirror Exception, even if it appears multiple times.
 
-        print(outputs)
-
-# sol = Solution()
-# print(sol.smallestUniqueSubarray([2,1,2,3,3]))
-
-
-
+class Solution:
+    def findMirrorException(self, nums: list[int]) -> int:          # [19,18,18,18,91]
+        unq_nums = set(nums)                                        # [91,81,81,81,19]
+        for n in unq_nums:                                          # Ans - 18
+            ghorano_number = int(str(n)[::-1])
+            if ghorano_number not in unq_nums:
+                return n
+        return -1
