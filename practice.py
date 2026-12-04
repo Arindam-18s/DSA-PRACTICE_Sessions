@@ -1,66 +1,38 @@
-# 31. Next Permutation - A permutation of an array of integers is an arrangement of its members into a sequence 
-                     # or linear order. For example, for arr = [1, 2, 3], the following are all the permutations 
-                     # of arr: [1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]. The next permutation 
-                     # of an array of integers is the next lexicographically greater permutation of its integer.
-                     # Think of it like - 1 2 3 < 1 3 2 < 2 1 3 < 2 3 1 < 3 1 2 < 3 2 1
-        # Now with examples - Input: nums = [1,2,3], Output: [1,3,2] | Input: nums = [3,2,1], Output: [1,2,3]
-                                                                    #| Input: nums = [1,1,5], Output: [1,5,1]
+from typing import List
+class Solution:         # KnapSack Approach - intuition Comes From Items, Cost, Budget
+    def solve_using_KnpSck_Recursion(self, N, items, budget, dp, free_copies, min_price):
+        if N == 0:
+            return budget // min_price
 
-# Brute Force - Generate all the permutations of the sorted original input and return the permutation after that
-
-class Solution:
-    def generate_all_perms(self, original, curr_arr, used, output):
-        if len(curr_arr) == len(original):
-            output.append(curr_arr.copy())  # Most Brute force way, TLE or MLE is Confirmed, even with constraints 
-            return                                                              # Like, 1 < len(nums) < 100
-        seen_at_this_level = set()
-        for idx in range(len(original)):
-            if idx in used or original[idx] in seen_at_this_level:         # Time - O(n! . n) and Space - O(n! . n)
-                continue
-            seen_at_this_level.add(original[idx])
-            curr_arr.append(original[idx])
-            used.add(idx)
-            self.generate_all_perms(original, curr_arr, used, output)
-            curr_arr.pop()
-            used.remove(idx)
-        return output
-
-    def nextPermutation(self, nums: list[int]) -> None:
-        original = sorted(nums)
-        ans = self.generate_all_perms(original, [], set(), [])
-        for i in range(len(ans)):
-            if ans[i] == nums:
-                if i + 1 < len(ans):
-                    nums[:] = ans[i + 1]
-                else:
-                    nums[:] = ans[0]
-                return nums
-
-                            # Most Optimal Solution - Usimg Larger Prefix Match
-    def nextPermutation_Most_Optimal(self, nums: list[int]) -> None:
-        N = len(nums)                    # Time - O(n) and Space - O(n)
-        Dip_index = -1
-
-        # Step 1: Find the rightmost dip where nums[i] < nums[i + 1]
-        for i in range(N - 2, -1, -1):      # - figure out the break point
-            if nums[i] < nums[i + 1]:
-                Dip_index = i
-                break
-
-        # If no dip exists, reverse the entire array for the smallest permutation, In that case the reversed array 
-        if Dip_index == -1:      # will be the lexiographycally smallest permuation of thr given arr, as desc. in the question
-            nums[:] = nums[::-1]    
-            return
-
-        # Step 2: Swap with the rightmost element strictly greater than nums[Dip_index]
-        for i in range(N-1, -1, -1):
-            if nums[i] > nums[Dip_index]:                  # Find someone who is greater than the Dip index (break Point)
-                nums[i], nums[Dip_index] = nums[Dip_index], nums[i]       # and is the most closest with the break point
-                break                                   
-
-        # Step 3: Reverse only the suffix after Dip_index
-        nums[:] = nums[:Dip_index + 1] + nums[Dip_index + 1:][::-1] # Keep the remaining elements in sorted ascending order
-        return nums                                     
+        if dp[N][budget] != -1:
+            return dp[N][budget]
         
+        take = 0
+        price = items[N - 1][1]     # Price of the Current item
+        if price <= budget:
+            take = (1 + free_copies[N - 1] 
+                      + self.solve_using_KnpSck_Recursion(N - 1, items, budget - price, dp, free_copies, min_price))
+        not_take = self.solve_using_KnpSck_Recursion(N - 1, items, budget, dp, free_copies, min_price)
+
+        dp[N][budget] = max(take, not_take)
+        return dp[N][budget]
+
+    def maximumSaleItems(self, items: List[List[int]], budget: int) -> int:
+        free_copies = []
+        min_price = float('inf')
+        N = len(items)
+        dp = [[-1 for _ in range(budget + 1)]for _ in range(N + 1)]
+
+        for i in range(N):      # Storing the amount of free copies we can get if we buy item i
+            min_price = min(min_price, items[i][1])     # Finding the Minimum Price of An item on the items list
+            copy = 0
+            for j in range(N):      # O(N^2)
+                if i != j and items[j][0] % items[i][0] == 0:
+                    copy += 1
+            free_copies.insert(i, copy)
+
+        return self.solve_using_KnpSck_Recursion(N, items, budget, dp, free_copies, min_price)
+
 sol = Solution()
-print(sol.nextPermutation_Most_Optimal([2, 1, 5, 4, 3, 0, 0]))
+print(sol.maximumSaleItems([[2, 4], [3, 2], [4, 1], [6, 4], [12, 4]], 8))
+           

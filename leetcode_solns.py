@@ -4944,11 +4944,57 @@ class Solution:
 # print(sol.nextPermutation_Most_Optimal([2, 1, 5, 4, 3, 0, 0]))
 
 # -----------------------------------------------------------------------------------------------------------------
+# 3884. First Matching Character From Both Ends - You are given a string s of length n consisting of lowercase 
+       # English letters. Return the smallest index i such that s[i] == s[n - i - 1]. If no such index exists, return -1.
 
+class Solution:
+    def firstMatchingIndex(self, s: str) -> int:
+        reverse = s[::-1]
+        N = len(s)
+        for i in range(N):
+            if s[i] == reverse[i]:
+                return i
 
+        return -1
 
+# -----------------------------------------------------------------------------------------------------------------
+# 3946. Maximum Number of Items From Sale I    -   Time: O(N^2 + N x budget)  | Space: O(N x budget) (dominated by dp)
 
+class Solution:         # KnapSack Approach - intuition Comes From Items, Cost, Budget
+    def solve_using_KnpSck_Recursion(self, N, items, budget, dp, free_copies, min_price):
+        if N == 0:
+            return budget // min_price
 
+        if dp[N][budget] != -1:
+            return dp[N][budget]
+        
+        take = 0
+        price = items[N - 1][1]     # Price of the Current item
+        if price <= budget:
+            take = (1 + free_copies[N - 1] 
+                      + self.solve_using_KnpSck_Recursion(N - 1, items, budget - price, dp, free_copies, min_price))
+        not_take = self.solve_using_KnpSck_Recursion(N - 1, items, budget, dp, free_copies, min_price)
+
+        dp[N][budget] = max(take, not_take)
+        return dp[N][budget]
+
+    def maximumSaleItems(self, items: List[List[int]], budget: int) -> int:
+        free_copies = []
+        min_price = float('inf')
+        N = len(items)
+        dp = [[-1 for _ in range(budget + 1)]for _ in range(N + 1)]
+
+        for i in range(N):      # Storing the amount of free copies we can get if we buy item i
+            min_price = min(min_price, items[i][1])     # Finding the Minimum Price of An item on the items list
+            copy = 0
+            for j in range(N):      # O(N^2)
+                if i != j and items[j][0] % items[i][0] == 0:
+                    copy += 1
+            free_copies.insert(i, copy)
+
+        return self.solve_using_KnpSck_Recursion(N, items, budget, dp, free_copies, min_price)
+
+# -----------------------------------------------------------------------------------------------------------------
 
 
 

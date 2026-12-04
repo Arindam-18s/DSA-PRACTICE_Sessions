@@ -743,6 +743,43 @@ class Solution:
 # print(sol.knapsack_memoization(6, [30, 40, 60], [3, 2, 5]))
 # print(sol.knapsack_Tabulation(6, [30, 40, 60], [3, 2, 5]))
 
+# -----------------------------------------------------------------------------------------------------------------
+# 3946. Maximum Number of Items From Sale I    -   Time: O(N^2 + N x budget)  | Space: O(N x budget) (dominated by dp)
+
+class Solution:         # KnapSack Approach - intuition Comes From Items, Cost, Budget
+    def solve_using_KnpSck_Recursion(self, N, items, budget, dp, free_copies, min_price):
+        if N == 0:
+            return budget // min_price
+
+        if dp[N][budget] != -1:
+            return dp[N][budget]
+        
+        take = 0
+        price = items[N - 1][1]     # Price of the Current item
+        if price <= budget:
+            take = (1 + free_copies[N - 1] 
+                      + self.solve_using_KnpSck_Recursion(N - 1, items, budget - price, dp, free_copies, min_price))
+        not_take = self.solve_using_KnpSck_Recursion(N - 1, items, budget, dp, free_copies, min_price)
+
+        dp[N][budget] = max(take, not_take)
+        return dp[N][budget]
+
+    def maximumSaleItems(self, items: List[List[int]], budget: int) -> int:
+        free_copies = []
+        min_price = float('inf')
+        N = len(items)
+        dp = [[-1 for _ in range(budget + 1)]for _ in range(N + 1)]
+
+        for i in range(N):      # Storing the amount of free copies we can get if we buy item i
+            min_price = min(min_price, items[i][1])     # Finding the Minimum Price of An item on the items list
+            copy = 0
+            for j in range(N):      # O(N^2)
+                if i != j and items[j][0] % items[i][0] == 0:
+                    copy += 1
+            free_copies.insert(i, copy)
+
+        return self.solve_using_KnpSck_Recursion(N, items, budget, dp, free_copies, min_price)
+
 # --------------------------------------------------------------------------------------------------
 # 3693. Climbing Stairs II - climbing a staircase with n + 1 steps, numbered from 0 to n. given a 1-indexed 
                            # integer array costs of length n, where costs[i] is the cost of step i.

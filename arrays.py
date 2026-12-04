@@ -1054,3 +1054,22 @@ class Solution:
 # print(sol.nextPermutation_Most_Optimal([2, 1, 5, 4, 3, 0, 0]))
 
 # -----------------------------------------------------------------------------------------------------------------
+# Leader In An Array - given an array arr of positive integers. Your task is to find all the leaders in the array. 
+                     # An element is considered a leader if it is greater than or equal to all elements to its right. 
+                     # The rightmost element is always a leader.
+
+def leaders_in_an_Array(self, arr):
+    arr = [30, 10, 10, 5]             #  Example - Input: arr = [16, 17, 4, 3, 5, 2]  |  Output: [17, 5, 2]
+    N = len(arr)                      # Time - O(N), Space - O(N)
+    # code here
+    if N == 1:
+        return arr
+    leader_so_far = arr[N - 1]
+    leader = [arr[N - 1]]
+    for i in range(N - 2, -1, -1):
+        if arr[i] >= leader_so_far:
+            leader_so_far = arr[i]
+            leader.insert(0, arr[i])
+    return leader
+
+# -----------------------------------------------------------------------------------------------------------------
