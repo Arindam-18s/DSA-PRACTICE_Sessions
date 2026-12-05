@@ -1073,3 +1073,66 @@ def leaders_in_an_Array(self, arr):
     return leader
 
 # -----------------------------------------------------------------------------------------------------------------
+# 128. Longest Consecutive Sequence - Given an unsorted array of integers nums, return the length of 
+                    # the longest consecutive elements sequence. You must write an algorithm that runs in O(n) time.
+                    # Input: nums = [100,4,200,1,3,2]  Output: 4
+
+class Solution:             
+                            # Brute Force - Time - O(N ^ 2), Space - O(1)
+    def longestConsecutiveSubseq_BruteForce(self, nums: List[int]) -> int:
+        nums = [102, 4, 100, 1, 101, 3, 2, 1, 1]
+        N = len(nums)
+        longest_seq_len = 1
+        for i in range(N):
+            x = nums[i] + 1
+            curr_longest = 1
+            j = 0
+            while j < N:
+                if nums[j] == x:
+                    curr_longest += 1
+                    x += 1
+                    j = 0
+                else:
+                    j += 1  
+            longest_seq_len = max(longest_seq_len, curr_longest)
+        return longest_seq_len
+
+                            # Better Soln. - Time - O(N Log N), Space - O(1)
+    def longestConsecutiveSubseq_Better_Soln(self, nums: List[int]) -> int:
+        nums = [102, 4, 100, 1, 101, 3, 2, 1, 1]
+        N = len(nums)
+        longest_seq_len = 1
+        last_smaller = float('-inf')    # Tracks every consecutive unique elements
+        curr_seq = 0
+        nums.sort()
+
+        for i in range(N):
+            if nums[i] == last_smaller + 1:
+                last_smaller = nums[i]
+                curr_seq += 1
+            elif nums[i] > last_smaller + 1:
+                last_smaller = nums[i]
+                curr_seq = 1
+            longest_seq_len = max(longest_seq_len, curr_seq)
+
+        return longest_seq_len
+
+                            # Optimal Soln. - Time - O(3N), Space - O(N)
+    def longestConsecutiveSubseq_Optimal_Soln(self, nums: List[int]) -> int:
+        if not nums:
+            return 0
+        nums_set = set(nums)
+        longest_seq_len = 1
+
+        for num in nums_set:
+            curr_seq = 0
+            if num - 1 not in nums_set:     # if there is a sequence which starts with the current num,
+                x = num + 1                 # that means current num - 1 doesn't exist in the array
+                curr_seq += 1
+                while x in nums_set:
+                    curr_seq += 1
+                    x += 1
+                longest_seq_len = max(longest_seq_len, curr_seq)
+        return longest_seq_len
+
+# ------------------------------------------------------------------------------------------------------- 

@@ -1,38 +1,65 @@
-from typing import List
-class Solution:         # KnapSack Approach - intuition Comes From Items, Cost, Budget
-    def solve_using_KnpSck_Recursion(self, N, items, budget, dp, free_copies, min_price):
-        if N == 0:
-            return budget // min_price
+# 4130. Time Needed to Receive Candy - 
+# Given numAdults and numChildren, return the time (in minutes) when Bob receives a candy across two queues:
+        # Queues: Adults (numAdults) and children (numChildren ahead of Bob, so numChildren + 1 total).
+        # Schedule: Every 5 minutes starting at t = 0, a bag of 12 candies is distributed (1 candy per person 
+        #           from the front of each queue; recipients leave).
+        # Allocation: 8 candies target the children's queue and 4 target the adults' queue. Unused candies from 
+        #           either queue roll over to the other queue; excess candies are discarded.
+                        # Time Complexity — O(1)  |   Time Complexity — O(1)
+class Solution:
+    def candyDistribution(self, numAdults: int, numChildren: int) -> int:
+        numChildren += 1
+        timeframe = 0
+        while numChildren > 0:
+            numAdults -= 4
+            if numAdults <= 0:
+                numChildren -= -(numAdults) + 8
+                numAdults = 0
+            else:
+                numChildren -= 8
+            
+            if numChildren <= 0:
+                return timeframe
+                
+            timeframe += 5
+            
+        return timeframe
 
-        if dp[N][budget] != -1:
-            return dp[N][budget]
-        
-        take = 0
-        price = items[N - 1][1]     # Price of the Current item
-        if price <= budget:
-            take = (1 + free_copies[N - 1] 
-                      + self.solve_using_KnpSck_Recursion(N - 1, items, budget - price, dp, free_copies, min_price))
-        not_take = self.solve_using_KnpSck_Recursion(N - 1, items, budget, dp, free_copies, min_price)
+# 4131. Decrypt the Message - given a string s representing an encrypted message consisting of one or more tokens.
+        # Each token consists of lowercase English letters, followed by '#' and an integer representing its encryption key. 
+        # The tokens are separated by single spaces. To decrypt a token, shift each letter backward by the number of 
+        # positions specified by its key. The alphabet wraps around, so shifting 'a' backward by one position produces 'z'.
+        # Return the decrypted message, with the keys removed and the decrypted words in their original order, 
+        # separated by single spaces.  |  Time Complexity — O(n)  | Space Complexity — O(n) {O(len(tokens))}
 
-        dp[N][budget] = max(take, not_take)
-        return dp[N][budget]
+class Solution:
+    def decryptMessage(self, s: str) -> str:
+        s = "az#2 bcd#27"
+        tokens = s.split()
+        # print(tokens)
+        result_tokens = []
+        for token in tokens:
+            keystr = ""
+            for j in range(len(token) - 1, -1, -1):
+                if token[j] == "#":
+                    break
+                keystr += token[j]
+            key = int(keystr[::-1]) % 26
 
-    def maximumSaleItems(self, items: List[List[int]], budget: int) -> int:
-        free_copies = []
-        min_price = float('inf')
-        N = len(items)
-        dp = [[-1 for _ in range(budget + 1)]for _ in range(N + 1)]
+            each_decoded_token = ""
+            base = ord("a")        # a : 97 (Sequence consists of lowercase english letters)
+            for k in range(len(token)):
+                if token[k] == "#":
+                    break
+                curr = token[k]
 
-        for i in range(N):      # Storing the amount of free copies we can get if we buy item i
-            min_price = min(min_price, items[i][1])     # Finding the Minimum Price of An item on the items list
-            copy = 0
-            for j in range(N):      # O(N^2)
-                if i != j and items[j][0] % items[i][0] == 0:
-                    copy += 1
-            free_copies.insert(i, copy)
+                idx = ord(curr) - base
+                each_decoded_token += chr(base + ((idx - key) % 26))
+            result_tokens.append(each_decoded_token)
 
-        return self.solve_using_KnpSck_Recursion(N, items, budget, dp, free_copies, min_price)
+        print(" ".join(result_tokens))
 
-sol = Solution()
-print(sol.maximumSaleItems([[2, 4], [3, 2], [4, 1], [6, 4], [12, 4]], 8))
-           
+                
+
+
+            

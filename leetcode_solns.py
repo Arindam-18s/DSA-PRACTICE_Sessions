@@ -664,28 +664,70 @@ class Solution:
             tail.next = list2
         return dummy.next
 
-# ------------------------------------------------- 
-# 128. Longest Consecutive Sequence - Input: nums = [100,4,200,1,3,2]  Output: 4
+# ---------------------------------------------------------------------------------------------------------------------
+# 128. Longest Consecutive Sequence - Given an unsorted array of integers nums, return the length of 
+                    # the longest consecutive elements sequence. You must write an algorithm that runs in O(n) time.
+                    # Input: nums = [100,4,200,1,3,2]  Output: 4
 
-class Solution:
-    def longestConsecutive(self, nums: List[int]) -> int:
-        numSet = set(nums)
-        longest = 0
+class Solution:             
+                            # Brute Force - Time - O(N ^ 2), Space - O(1)
+    def longestConsecutiveSubseq_BruteForce(self, nums: List[int]) -> int:
+        nums = [102, 4, 100, 1, 101, 3, 2, 1, 1]
+        N = len(nums)
+        longest_seq_len = 1
+        for i in range(N):
+            x = nums[i] + 1
+            curr_longest = 1
+            j = 0
+            while j < N:
+                if nums[j] == x:
+                    curr_longest += 1
+                    x += 1
+                    j = 0
+                else:
+                    j += 1  
+            longest_seq_len = max(longest_seq_len, curr_longest)
+        return longest_seq_len
 
-        for n in nums:
-            if (n - 1) not in numSet:
-                length = 0
-                while(n + length) in numSet:
-                    length +=1
-                longest = max(length, longest)
-        return longest
+                            # Better Soln. - Time - O(N Log N), Space - O(1)
+    def longestConsecutiveSubseq_Better_Soln(self, nums: List[int]) -> int:
+        nums = [102, 4, 100, 1, 101, 3, 2, 1, 1]
+        N = len(nums)
+        longest_seq_len = 1
+        last_smaller = float('-inf')    # Tracks every consecutive unique elements
+        curr_seq = 0
+        nums.sort()
 
-nums = [100,4,200,1,3,2]
-# sol = Solution()
-# ans = sol.longestConsecutive(nums)
-# print(ans)
+        for i in range(N):
+            if nums[i] == last_smaller + 1:
+                last_smaller = nums[i]
+                curr_seq += 1
+            elif nums[i] > last_smaller + 1:
+                last_smaller = nums[i]
+                curr_seq = 1
+            longest_seq_len = max(longest_seq_len, curr_seq)
 
-# ------------------------------------------------- 
+        return longest_seq_len
+
+                            # Optimal Soln. - Time - O(3N), Space - O(N)
+    def longestConsecutiveSubseq_Optimal_Soln(self, nums: List[int]) -> int:
+        if not nums:
+            return 0
+        nums_set = set(nums)
+        longest_seq_len = 1
+
+        for num in nums_set:
+            curr_seq = 0
+            if num - 1 not in nums_set:     # if there is a sequence which starts with the current num,
+                x = num + 1                 # that means current num - 1 doesn't exist in the array
+                curr_seq += 1
+                while x in nums_set:
+                    curr_seq += 1
+                    x += 1
+                longest_seq_len = max(longest_seq_len, curr_seq)
+        return longest_seq_len
+
+# ------------------------------------------------------------------------------------------------------- 
 # 20. Valid Parentheses
 
 class Solution:
@@ -4995,11 +5037,118 @@ class Solution:         # KnapSack Approach - intuition Comes From Items, Cost, 
         return self.solve_using_KnpSck_Recursion(N, items, budget, dp, free_copies, min_price)
 
 # -----------------------------------------------------------------------------------------------------------------
+# 3561. Resulting String After Adjacent Removals - Given a lowercase English string s, repeatedly remove the 
+        # leftmost adjacent pair of consecutive letters (in either order, with 'a' and 'z' wrapping around as consecutive), 
+        # shifting remaining characters left until no such pairs remain. Return the final string.
 
+class Solution:                 # Time - O(N), Space - O(N)
+    def resultingString(self, s: str) -> str:
+        s = "adcb"
+        stack = []              # Simple Implementation Using Stack
+        for char in s:
+            if stack and abs(ord(stack[-1]) - ord(char)) == 1:
+                stack.pop()
+            elif stack and (
+                (char == "a" and stack[-1] == "z") or (char == "z" and stack[-1] == "a")
+            ):
+                stack.pop()
+            else:
+                stack.append(char)
 
+        print("this is the op:", "".join(stack))
 
+# -----------------------------------------------------------------------------------------------------------------
+# 4130. Time Needed to Receive Candy - 
+# Given numAdults and numChildren, return the time (in minutes) when Bob receives a candy across two queues:
+        # Queues: Adults (numAdults) and children (numChildren ahead of Bob, so numChildren + 1 total).
+        # Schedule: Every 5 minutes starting at t = 0, a bag of 12 candies is distributed (1 candy per person 
+        #           from the front of each queue; recipients leave).
+        # Allocation: 8 candies target the children's queue and 4 target the adults' queue. Unused candies from 
+        #           either queue roll over to the other queue; excess candies are discarded.
+                        # Time Complexity — O(1)  |   Time Complexity — O(1)
+class Solution:
+    def candyDistribution(self, numAdults: int, numChildren: int) -> int:
+        numChildren += 1
+        timeframe = 0
+        while numChildren > 0:
+            numAdults -= 4
+            if numAdults <= 0:
+                numChildren -= -(numAdults) + 8
+                numAdults = 0
+            else:
+                numChildren -= 8
+            
+            if numChildren <= 0:
+                return timeframe
+                
+            timeframe += 5
+            
+        return timeframe
 
+# -----------------------------------------------------------------------------------------------------------------
+# 4131. Decrypt the Message - given a string s representing an encrypted message consisting of one or more tokens.
+        # Each token consists of lowercase English letters, followed by '#' and an integer representing its encryption key. 
+        # The tokens are separated by single spaces. To decrypt a token, shift each letter backward by the number of 
+        # positions specified by its key. The alphabet wraps around, so shifting 'a' backward by one position produces 'z'.
+        # Return the decrypted message, with the keys removed and the decrypted words in their original order, 
+        # separated by single spaces.  |  Time Complexity — O(n)  | Space Complexity — O(n) {O(len(tokens))}
 
+class Solution:
+    def decryptMessage(self, s: str) -> str:
+        s = "az#2 bcd#27"
+        tokens = s.split()
+        # print(tokens)
+        result_tokens = []
+        for token in tokens:
+            keystr = ""
+            for j in range(len(token) - 1, -1, -1):
+                if token[j] == "#":
+                    break
+                keystr += token[j]
+            key = int(keystr[::-1]) % 26
+
+            each_decoded_token = ""
+            base = ord("a")        # a : 97 (Sequence consists of lowercase english letters)
+            for k in range(len(token)):
+                if token[k] == "#":
+                    break
+                curr = token[k]
+
+                idx = ord(curr) - base
+                each_decoded_token += chr(base + ((idx - key) % 26))
+            result_tokens.append(each_decoded_token)
+
+        print(" ".join(result_tokens))
+
+# -----------------------------------------------------------------------------------------------------------------
+# 1309. Decrypt String from Alphabet to Integer Mapping - given a string s formed by digits and '#'. 
+            # We want to map s to English lowercase characters as follows:
+                # Characters ('a' to 'i') are represented by ('1' to '9') respectively.
+                # Characters ('j' to 'z') are represented by ('10#' to '26#') respectively.
+            # Return the string formed after mapping.
+                    # Time - O(n)
+class Solution:
+    def freqAlphabets(self, s: str) -> str:
+        alphabets = {
+            1 : "a", 2 : "b", 3 : "c", 4 : "d", 5 : "e", 6 : "f", 7 : "g", 8 : "h", 9 : "i", 10 : "j", 11 : "k", 12 : "l",
+            13 : "m", 14 : "n", 15 : "o", 16 : "p", 17 : "q", 18 : "r", 19 : "s", 20 : "t", 21 : "u", 22 : "v", 23 : "w",
+            24 : "x", 25 : "y", 26 : "z"
+        }
+        op = ""
+        i = len(s) - 1
+        while i >= 0:
+            if s[i] == "#":
+                num = int(s[i - 2 : i])
+                op += alphabets[int(num)]
+                i -= 3
+            else:
+                num = int(s[i])
+                op += alphabets[int(num)]
+                i -= 1
+
+        return op[::-1]
+
+# -----------------------------------------------------------------------------------------------------------------
 
 
 
