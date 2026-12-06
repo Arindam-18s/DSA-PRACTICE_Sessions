@@ -1,65 +1,83 @@
-# 4130. Time Needed to Receive Candy - 
-# Given numAdults and numChildren, return the time (in minutes) when Bob receives a candy across two queues:
-        # Queues: Adults (numAdults) and children (numChildren ahead of Bob, so numChildren + 1 total).
-        # Schedule: Every 5 minutes starting at t = 0, a bag of 12 candies is distributed (1 candy per person 
-        #           from the front of each queue; recipients leave).
-        # Allocation: 8 candies target the children's queue and 4 target the adults' queue. Unused candies from 
-        #           either queue roll over to the other queue; excess candies are discarded.
-                        # Time Complexity — O(1)  |   Time Complexity — O(1)
-class Solution:
-    def candyDistribution(self, numAdults: int, numChildren: int) -> int:
-        numChildren += 1
-        timeframe = 0
-        while numChildren > 0:
-            numAdults -= 4
-            if numAdults <= 0:
-                numChildren -= -(numAdults) + 8
-                numAdults = 0
-            else:
-                numChildren -= 8
-            
-            if numChildren <= 0:
-                return timeframe
-                
-            timeframe += 5
-            
-        return timeframe
+# 73. Set Matrix Zeroes - Given an m x n integer matrix matrix, if an element is 0, set its entire row and column to 0's.
+#                         You must do it in place.
 
-# 4131. Decrypt the Message - given a string s representing an encrypted message consisting of one or more tokens.
-        # Each token consists of lowercase English letters, followed by '#' and an integer representing its encryption key. 
-        # The tokens are separated by single spaces. To decrypt a token, shift each letter backward by the number of 
-        # positions specified by its key. The alphabet wraps around, so shifting 'a' backward by one position produces 'z'.
-        # Return the decrypted message, with the keys removed and the decrypted words in their original order, 
-        # separated by single spaces.  |  Time Complexity — O(n)  | Space Complexity — O(n) {O(len(tokens))}
+from typing import List             # Brute Force Solution - Time Col. - O(n x m) * O(n x m) + O(n x m)
+class Solution1:
+    def markRow(self, row, matrix, m):
+        for i in range(m):
+            if matrix[row][i] != 0:
+                matrix[row][i] = -1
 
-class Solution:
-    def decryptMessage(self, s: str) -> str:
-        s = "az#2 bcd#27"
-        tokens = s.split()
-        # print(tokens)
-        result_tokens = []
-        for token in tokens:
-            keystr = ""
-            for j in range(len(token) - 1, -1, -1):
-                if token[j] == "#":
-                    break
-                keystr += token[j]
-            key = int(keystr[::-1]) % 26
+    def markColumn(self, column, matrix, n):
+        for j in range(n):
+            if matrix[j][column] != 0:
+                matrix[j][column] = -1
 
-            each_decoded_token = ""
-            base = ord("a")        # a : 97 (Sequence consists of lowercase english letters)
-            for k in range(len(token)):
-                if token[k] == "#":
-                    break
-                curr = token[k]
+    def setMatrixZeroes(self, matrix:List[List[int]])->None:
+        n = len(matrix)
+        m = len(matrix[0])
 
-                idx = ord(curr) - base
-                each_decoded_token += chr(base + ((idx - key) % 26))
-            result_tokens.append(each_decoded_token)
+        for i in range(n):
+            for j in range(m):
+                if matrix[i][j] == 0:
+                    self.markRow(i, matrix, m)
+                    self.markColumn(j, matrix, n)
 
-        print(" ".join(result_tokens))
+        for i in range(n):
+            for j in range(m):
+                if matrix[i][j] == -1:
+                    matrix[i][j] = 0
 
-                
+        return matrix
 
+        #---------- Better Solution - Time Col. - O(2 x n x m), Space Col. - O(n) + O(m)
+class Solution2:
+    def setZeroes_Better_Solution(self, matrix:List[List[int]])->None:
+        n = len(matrix)
+        m = len(matrix[0])
+        rows = [0] * n       # keeps track of every row which has a 0
+        cols = [0] * m       # keeps track of every column which has a 0
+        for i in range(n):
+            for j in range(m):
+                if matrix[i][j] == 0:
+                    rows[i] = 1
+                    cols[j] = 1
 
-            
+        for i in range(n):
+            for j in range(m):
+                if rows[i] == 1 or cols[j] == 1:
+                    matrix[i][j] = 0
+        return matrix
+
+        #---------- Optimal Solution - Time Col. - O(n x m), Space Col. - O(1)
+    def setMatrixZeroes_Optimal_Soln(self, matrix:List[List[int]]) -> None:
+        n = len(matrix)
+        m = len(matrix[0])
+
+        col0 = 1
+        for i in range(n):
+            for j in range(m):
+                if matrix[i][j] == 0:   # we consider the 0'th column as our 0 marking pointer for rows,
+                    matrix[i][0] = 0    # and we mark it 0 as we encounter a 0 in any of the rows
+                    if j != 0:
+                        matrix[0][j] = 0
+                    else:
+                        col0 = 0
+
+        for i in range(1, n):
+            for j in range(1, m):
+                if matrix[i][j] != 0:
+                    # check for col and row
+                    if matrix[0][j] == 0 or matrix[i][0] == 0:
+                        matrix[i][j] = 0
+
+        if matrix[0][0] == 0:
+            for j in range(m):
+                matrix[0][j] = 0
+        if col0 == 0:
+            for i in range(n):
+                matrix[i][0] = 0
+        return matrix
+        
+sol = Solution2()
+# print(sol.setMatrixZeroes_Optimal_Soln([[1,1,1,1],[1,0,1,1],[1,1,0,1],[1,0,0,1]]))
