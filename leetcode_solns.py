@@ -4526,6 +4526,7 @@ class Solution:     # Brute Force Approach - Tcol - O(N Log N), Scol - O(N)
 
 #   Follow Up - Can you solve it without sorting?
 # ```````````````````````````````````````````````` -- Min Heap Approach - Tcol - O(N log k), Scol - O(k)
+
 import heapq              
 class Solution:
     def findKthLargest(self, nums: list[int], k: int) -> int:
@@ -4538,7 +4539,6 @@ class Solution:
         return data[0]
 
                     # Optimal Approach For Interviews, Implementation using Quick Select Algo
-
 class Solution:                          # Tcol - O(N*N) <- Worst Case, O(N) <- Avg. Case    |   Scol - O(1), In place
     def partition_algorithm(self, L, R, nums):
         P = nums[L]
@@ -5249,6 +5249,53 @@ sol = Solution2()
 # print(sol.setMatrixZeroes_Optimal_Soln([[1,1,1,1],[1,0,1,1],[1,1,0,1],[1,0,0,1]]))
 
 # -----------------------------------------------------------------------------------------------------------------
+# 2295. Replace Elements in an Array - given a 0-indexed array nums that consists of n distinct positive integers. 
+        # Apply m operations to this array, where in the ith operation you replace the number operations[i][0] with 
+        # operations[i][1]. It is guaranteed that in the ith operation:
+        #                                                         operations[i][0] exists in nums.
+        #                                                         operations[i][1] does not exist in nums.
+                          # Return the array obtained after applying all the operations.
+class Solution:
+    def arrayChange(self, nums: list[int], operations: list[list[int]]) -> list[int]:
+        nums_dict = {}
+        for i, n in enumerate(nums):
+            nums_dict[n] = i
+        for i in range(len(operations)):
+            num = operations[i][0]
+            idx = nums_dict[num]
+            nums[idx] = operations[i][1]
+            del nums_dict[num]                  # remove the old key num from nums_dict
+            nums_dict[operations[i][1]] = idx   # store idx under new_val
+        return nums
+
+# -----------------------------------------------------------------------------------------------------------------
+# 3983. Subsequence After One Replacement - Given two strings s and t consisting of lowercase English letters.
+        # You may choose at most one index in s and replace the character at that index with any lowercase English letter.
+        # Return true if it is possible to make s a subsequence of t; otherwise, return false.
+
+class Solution:
+    def canMakeSubsequence(self, s: str, t: str) -> bool:
+        n = len(s)
+        m = len(t)
+
+        no_replacement = 0
+        one_replacement = 0
+
+        for ch in t:
+            if one_replacement < n and s[one_replacement] == ch:
+                one_replacement += 1
+            # Using our single replacement lets s[no_rep] match this position in t
+            if no_replacement < n:
+                one_replacement = max(one_replacement, no_replacement + 1)
+            if one_replacement == n:
+                return True
+            if no_replacement < n and s[no_replacement] == ch:
+                no_replacement += 1
+        return one_replacement == n
+
+# -----------------------------------------------------------------------------------------------------------------
+
+
 
 
 
