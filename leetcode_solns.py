@@ -4329,6 +4329,18 @@ class Solution:
 #---------------------------------------------------------------------------------------------------
 # 48. Rotate Image - given an n x n 2D matrix representing an image, rotate the image by 90 degrees (clockwise).
                     # You have to rotate the image in-place | Time -> O(n^2), Space -> O(1)
+
+class Solution:     # Brute Force - Taking Extra Space | | Time -> O(n^2), Space -> O(n^2)
+    def rotate(self, matrix: list[list[int]]) -> None:
+        output_matrix = [[-1 for _ in range(len(matrix))]for _ in range(len(matrix[0]))]
+        N = len(matrix[0])
+
+        for i in range(len(matrix)):                # for every [i][j] in original matrix, the output matrix
+            for j in range(len(matrix[0])):         # will hold the same value in the [j of the orinal matrix]
+                output_matrix[j][(N - 1) - i] = matrix[i][j]                #        [(N - 1) - i of the original matrix]
+        return output_matrix
+
+                # Optimal Soln. in-place | Time -> O(n^2), Space -> O(1)
 class Solution:
     def rotate(self, matrix: list[list[int]]) -> None:
         n = len(matrix)
@@ -5294,16 +5306,195 @@ class Solution:
         return one_replacement == n
 
 # -----------------------------------------------------------------------------------------------------------------
+# 3732. Maximum Product of Three Elements After One Replacement - given an integer array nums.
+        # You must replace exactly one element in the array with any integer value in the range [-105, 105] (inclusive).
+        # After performing this single replacement, determine the maximum possible product of any three elements at 
+        # distinct indices from the modified array.Return an integer denoting the maximum product achievable.
 
+class Solution:
+    def maxProduct(self, nums: List[int]) -> int:
+        largest = float('-inf')
+        second_largest = float('inf')
+        for num in nums:                        # nums = [-5,7,0]
+            if abs(num) > largest:              # Output: 3500000
+                second_largest = largest   # Replacing 0 with -105 gives the array [-5, 7, -105], which has 
+                largest = abs(num)         # a product (-5) * 7 * (-105) = 3500000. The maximum product is 3500000.
+            elif largest >= abs(num) > second_largest:
+                second_largest = abs(num)
+        print(largest, second_largest)
+        return (largest * second_largest) * (10**5)
 
+# -----------------------------------------------------------------------------------------------------------------
+# 54. Spiral Matrix - Given an m x n matrix, return all elements of the matrix in spiral order.
+                
+                # Only One way, Time Col - O(N x M), Space - O(N x M)
+class Solution:
+    def spiralOrder(self, matrix: list[list[int]]) -> list[int]:
+        N = len(matrix)     # no. of rows
+        M = len(matrix[0])  # no. of cols
+        left = 0                     #left         #right
+        right = M - 1           #       -- -- -- -- --
+        top = 0                 #    top|            |
+        bottom = N - 1          #       |            |
+                                #       |            |
+        spiral_order = []       # bottom|            |
+                                #       `` `` `` `` ``
+        while top <= bottom and left <= right:
+            # 1. Left to right across the current top row
+            for col in range(left, right + 1):
+                spiral_order.append(matrix[top][col])
+            top += 1
 
+            # 2. Top to bottom down the current right column
+            if top <= bottom:
+                for row in range(top, bottom + 1):
+                    spiral_order.append(matrix[row][right])
+                right -= 1
 
+            # 3. Right to left across the current bottom row
+            if top <= bottom and left <= right:
+                for col in range(right, left - 1, -1):
+                    spiral_order.append(matrix[bottom][col])
+                bottom -= 1
 
+            # 4. Bottom to top up the current left column
+            if top <= bottom and left <= right:
+                for row in range(bottom, top - 1, -1):
+                    spiral_order.append(matrix[row][left])
+                left += 1
+        return spiral_order
 
+# -----------------------------------------------------------------------------------------------------------------
+# 4139. Longest Subsequence With Prime Differences I - given an integer array nums. A subsequence of nums is called 
+     #  good if the difference between the indices of every pair of adjacent elements in the subsequence is a prime number.
+     #  In other words, if a subsequence is [nums[i1], nums[i2], ..., nums[ik]], where i1 < i2 < ... < ik, 
+     #  then ij - ij-1 must be prime for every 2 <= j <= k.A subsequence consisting of a single element is always considered good.
+     #  Return the length of the longest good subsequence of nums.
 
+class Solution:
+    def is_prime(self, num):
+        if num <= 1:
+            return False
+        i = 2
+        while (i * i) <= num:
+            if num % i == 0:
+                return False
+            i += 1
+        return True
+        
+    def longestGoodSubsequence(self, nums: list[int]) -> int:
+        if not nums:
+            return 0
+        if len(nums) == 1:
+            return 1
+            
+        output = 1
+        dipi = [1] * len(nums)
+        for i in range(len(nums)):
+            for j in range(i):
+                if self.is_prime(i - j):
+                    if dipi[j] + 1 > dipi[i]:
+                        dipi[i] = dipi[j] + 1
+            if dipi[i] > output:
+                output = dipi[i]
+        return output
 
+# -----------------------------------------------------------------------------------------------------------------
+# 4141. Longest Subsequence With Prime Differences II - given an integer array nums. A subsequence of nums is called 
+     #  good if the absolute difference between every pair of adjacent elements in the subsequence is a prime number.
+     #  In other words, if a subsequence is [nums[i1], nums[i2], ..., nums[ik]], where i1 < i2 < ... < ik, 
+     #  then abs(nums[ij] - nums[ij-1]) must be prime for every 2 <= j <= k. 
+     #  Return the length of the longest good subsequence of nums.
 
+                    # Time - O(M log log M + n^2)   |   Space - 0(M + len(nums))
+class Solution:
+    def is_prime(self, limit):
+        prime = [True] * (limit + 1)    # Sieve of Eratosthenes. It precomputes prime numbers 
+        if limit >= 0:                  # so that checking whether a difference is prime takes O(1).
+            prime[0] = False
+        if limit >= 1:
+            prime[1] = False
+        
+        i = 2
+        while (i * i) <= limit:
+            if prime[i]:
+                for j in range(i * i, limit + 1, i):
+                    prime[j] = False
+            i += 1
+        return prime
+        
+    def longestGoodSubsequence(self, nums: list[int]) -> int:
+        if len(nums) <= 1:
+            return len(nums)
 
+        limit = max(nums) - min(nums)
+        primes_in_range = self.is_prime(limit)  
+        dp = [1] * len(nums)
+        best = 1
+        
+        for i in range(len(nums)):
+            for j in range(i):
+                curr = abs(nums[i] - nums[j])
+                if primes_in_range[curr]:   # checking whether this number is prime, in the precomputed 
+                    if dp[j] + 1 > dp[i]:   # primes_in_range - Array
+                        dp[i] = dp[j] + 1
+            if dp[i] > best:
+                best = dp[i]
+        return best
+
+# -----------------------------------------------------------------------------------------------------------------
+# 1844. Replace All Digits with Characters - Replace each digit s[i] at an odd index of a 0-indexed 
+#       string s (even indices = lowercase letters, odd indices = digits) with the character int(s[i]) 
+#       positions after s[i - 1] (never exceeding 'z'), and return the updated string. Implement shift(c, x) yourself.
+
+class Solution:
+    def replaceDigits(self, s: str) -> str:
+        s_list = list(s)
+        for i in range(1, len(s_list), 2):
+            step = int(s_list[i])
+            pre_char = ord(s_list[i - 1])
+            post_char = chr(pre_char + step)
+            s_list[i] = post_char
+        return "".join(s_list)
+
+# -----------------------------------------------------------------------------------------------------------------
+# 1992. Find All Groups of Farmland - Given a binary matrix land of size m x n, find all disjoint, axis-aligned 
+#       rectangular components of 1s (4-directionally non-adjacent).For each rectangular component, 
+#       output its bounding coordinates as [r1, c1, r2, c2], where (r1, c1) is the top-left cell and 
+#       (r2, c2) is the bottom-right cell.Input: land: int[][] (m x n matrix of 0s and 1s)
+#       Output: int[][] — list of [r1, c1, r2, c2] in any order ([] if no 1s exist)
+
+class Solution:
+    def dfs(self, land, i, j, r2, c2):
+        if ( i < 0 or i >= len(land) or j < 0 or j >= len(land[0]) or land[i][j] == 0 ):  # 0 - Means forest
+            return r2, c2 # Base Case
+            
+        land[i][j] = 0  # Marking the cell as Visited 
+        r2 = max(r2, i)
+        c2 = max(c2, j)
+
+        r2, c2 = self.dfs(land, i + 1, j, r2, c2)
+        r2, c2 = self.dfs(land, i - 1, j, r2, c2)
+        r2, c2 = self.dfs(land, i, j + 1, r2, c2)
+        r2, c2 = self.dfs(land, i, j - 1, r2, c2)
+        return r2, c2
+
+    def findFarmland(self, land: list[list[int]]) -> list[list[int]]:
+        if not land or not land[0]:
+            return []
+
+        result = []
+        n = len(land)       # row
+        m = len(land[0])    # column
+        for i in range(n):
+            for j in range(m):
+                if land[i][j] == 1:
+                    r1, c1 = i, j
+                    r2, c2 = self.dfs(land, r1, c1, i, j)    # so that we contineously update our r2 and c2
+                    result.append([i, j, r2, c2])
+        return result
+
+# -----------------------------------------------------------------------------------------------------------------
 
 
 

@@ -858,7 +858,84 @@ class Solution:         # Brute Force - Time - O(N ^ 2)     <- Guarenteed TLE fo
         return max_profit
 
 # --------------------------------------------------------------------------------------------------
+# 4139. Longest Subsequence With Prime Differences I - given an integer array nums. A subsequence of nums is called 
+     #  good if the difference between the indices of every pair of adjacent elements in the subsequence is a prime number.
+     #  In other words, if a subsequence is [nums[i1], nums[i2], ..., nums[ik]], where i1 < i2 < ... < ik, 
+     #  then ij - ij-1 must be prime for every 2 <= j <= k.A subsequence consisting of a single element is always considered good.
+     #  Return the length of the longest good subsequence of nums.
 
+class Solution:
+    def is_prime(self, num):
+        if num <= 1:
+            return False
+        i = 2
+        while (i * i) <= num:
+            if num % i == 0:
+                return False
+            i += 1
+        return True
+        
+    def longestGoodSubsequence(self, nums: list[int]) -> int:
+        if not nums:
+            return 0
+        if len(nums) == 1:
+            return 1
+            
+        output = 1
+        dipi = [1] * len(nums)
+        for i in range(len(nums)):
+            for j in range(i):
+                if self.is_prime(i - j):
+                    if dipi[j] + 1 > dipi[i]:
+                        dipi[i] = dipi[j] + 1
+            if dipi[i] > output:
+                output = dipi[i]
+        return output
+
+# -----------------------------------------------------------------------------------------------------------------
+# 4141. Longest Subsequence With Prime Differences II - given an integer array nums. A subsequence of nums is called 
+     #  good if the absolute difference between every pair of adjacent elements in the subsequence is a prime number.
+     #  In other words, if a subsequence is [nums[i1], nums[i2], ..., nums[ik]], where i1 < i2 < ... < ik, 
+     #  then abs(nums[ij] - nums[ij-1]) must be prime for every 2 <= j <= k. 
+     #  Return the length of the longest good subsequence of nums.
+
+                    # Time - O(M log log M + n^2)   |   Space - 0(M + len(nums))
+class Solution:
+    def is_prime(self, limit):
+        prime = [True] * (limit + 1)    # Sieve of Eratosthenes. It precomputes prime numbers 
+        if limit >= 0:                  # so that checking whether a difference is prime takes O(1).
+            prime[0] = False
+        if limit >= 1:
+            prime[1] = False
+        
+        i = 2
+        while (i * i) <= limit:
+            if prime[i]:
+                for j in range(i * i, limit + 1, i):
+                    prime[j] = False
+            i += 1
+        return prime
+        
+    def longestGoodSubsequence(self, nums: list[int]) -> int:
+        if len(nums) <= 1:
+            return len(nums)
+
+        limit = max(nums) - min(nums)
+        primes_in_range = self.is_prime(limit)  
+        dp = [1] * len(nums)
+        best = 1
+        
+        for i in range(len(nums)):
+            for j in range(i):
+                curr = abs(nums[i] - nums[j])
+                if primes_in_range[curr]:   # checking whether this number is prime, in the precomputed 
+                    if dp[j] + 1 > dp[i]:   # primes_in_range - Array
+                        dp[i] = dp[j] + 1
+            if dp[i] > best:
+                best = dp[i]
+        return best
+
+# -----------------------------------------------------------------------------------------------------------------
 
 
 

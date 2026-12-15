@@ -1221,3 +1221,72 @@ sol = Solution2()
 # print(sol.setMatrixZeroes_Optimal_Soln([[1,1,1,1],[1,0,1,1],[1,1,0,1],[1,0,0,1]]))
 
 # ------------------------------------------------------------------------------------------------------- 
+# 48. Rotate Image - given an n x n 2D matrix representing an image, rotate the image by 90 degrees (clockwise).
+                    # You have to rotate the image in-place | Time -> O(n^2), Space -> O(1)
+
+class Solution:     # Brute Force - Taking Extra Space | | Time -> O(n^2), Space -> O(n^2)
+    def rotate(self, matrix: list[list[int]]) -> None:
+        output_matrix = [[-1 for _ in range(len(matrix))]for _ in range(len(matrix[0]))]
+        N = len(matrix[0])
+
+        for i in range(len(matrix)):                # for every [i][j] in original matrix, the output matrix
+            for j in range(len(matrix[0])):         # will hold the same value in the [j of the orinal matrix]
+                output_matrix[j][(N - 1) - i] = matrix[i][j]                #        [(N - 1) - i of the original matrix]
+        return output_matrix
+
+                # Optimal Soln. in-place | Time -> O(n^2), Space -> O(1)
+class Solution:
+    def rotate(self, matrix: list[list[int]]) -> None:
+        n = len(matrix)
+        for i in range(n):                      # Step I - Transpose The matrix - In Place Transform: (i, j) -> (j, i)
+            for j in range(i + 1, n):
+                matrix[i][j], matrix[j][i] = matrix[j][i], matrix[i][j]  # [[1,2,3],            [[7,4,1],
+                                                                         #  [4,5,6],    =>       [8,5,2],
+        for k in range(n):                                               #  [7,8,9]]             [9,6,3]]
+            left, right = 0, n - 1              # Step I - Reverse Each Row - In Place  
+            while left < right:                                             # Transform: $(j, i) > (j, n - 1 - i)
+                matrix[k][left], matrix[k][right] = matrix[k][right], matrix[k][left]
+                left += 1
+                right -= 1
+
+#---------------------------------------------------------------------------------------------------
+# 54. Spiral Matrix - Given an m x n matrix, return all elements of the matrix in spiral order.
+                
+                # Only One way, Time Col - O(N x M), Space - O(N x M)
+class Solution:
+    def spiralOrder(self, matrix: list[list[int]]) -> list[int]:
+        N = len(matrix)     # no. of rows
+        M = len(matrix[0])  # no. of cols
+        left = 0                     #left         #right
+        right = M - 1           #       -- -- -- -- --
+        top = 0                 #    top|            |
+        bottom = N - 1          #       |            |
+                                #       |            |
+        spiral_order = []       # bottom|            |
+                                #       `` `` `` `` ``
+        while top <= bottom and left <= right:
+            # 1. Left to right across the current top row
+            for col in range(left, right + 1):
+                spiral_order.append(matrix[top][col])
+            top += 1
+
+            # 2. Top to bottom down the current right column
+            if top <= bottom:
+                for row in range(top, bottom + 1):
+                    spiral_order.append(matrix[row][right])
+                right -= 1
+
+            # 3. Right to left across the current bottom row
+            if top <= bottom and left <= right:
+                for col in range(right, left - 1, -1):
+                    spiral_order.append(matrix[bottom][col])
+                bottom -= 1
+
+            # 4. Bottom to top up the current left column
+            if top <= bottom and left <= right:
+                for row in range(bottom, top - 1, -1):
+                    spiral_order.append(matrix[row][left])
+                left += 1
+        return spiral_order
+
+# -----------------------------------------------------------------------------------------------------------------
