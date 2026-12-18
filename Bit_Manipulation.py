@@ -12,6 +12,8 @@ def decimal_to_binary(decimal):     # Tcol - O(log n)   |   Scol - O(log n)
 
     return sign + "".join(reversed(binary))
 
+# ---------------------------------------------------------------------------------------------------
+
 def binary_to_decimal(binary):
     str_bin = str(binary)
     bin = [int(i) for i in str_bin]
@@ -22,12 +24,16 @@ def binary_to_decimal(binary):
         idx += 1
     return decimal
 
-def right_shift(num, k):
+# ---------------------------------------------------------------------------------------------------
+
+def right_shift(num, k):                # Right shoft by 1 means dividing by 2, which is a bit faster
     return num >> 2     # 1101 -- right shifted -> 0110  | Right Shift Formula is -> for x >> k = (x // 2 ** k)
 
 def left_shift(num, k):
     return num << k     # 1111 -- left shifted -> 11110  | Left Shift Formula is -> x << k = x * (2 ** k)
                                                 # Number left shifted by k = number multipled by (2 ** k)
+
+# ---------------------------------------------------------------------------------------------------
 
 def ones_complement(number):
     # return ~number    # for signed 1's Complement, it will also flip the leading 0's into 1 | 5 = 101 -> 
@@ -48,3 +54,118 @@ def ones_complement(number):
 # print(decimal_to_binary(7))
 # print(binary_to_decimal(1101))
 # print(left_shift(13, 2))
+
+# ---------------------------------------------------------------------------------------------------
+# Swap two numbers without using a Third Variable
+
+def swap_two_numbers():
+    a = 34
+    b = 72
+                    # 5 ^ 5 = 0 (Xor of Same numbers is 0)
+    a = a ^ b
+    b = a ^ b       #  (a ^ b) ^ b => a
+    a = a ^ b       #  (a ^ b) ^ a = b
+    return a, b
+
+# ---------------------------------------------------------------------------------------------------
+# Given a number num and an ith index, Check if the ith bit of that number is Set or not
+         # P.S. Num will be in decimal, and i will have the index of the binary representation of the number
+
+def ith_bit_set_or_not_L(): # Using the Left Shift Operator     -    Time - O(1), Space - O(1)
+    num = 13
+    i = 2
+
+    if (num & (1 << i)) != 0:
+        return 1
+    else:
+        return 0
+
+def ith_bit_set_or_not_R(): # Using the Right Shift Operator    -    Time - O(1), Space - O(1)
+    num = 9
+    i = 2
+
+    if (1 & (num >> i)) != 0:
+        return 1
+    else:
+        return 0
+
+# ---------------------------------------------------------------------------------------------------
+# Given a number N and an ith index, Set the ith index of the number to 1
+
+def Set_ith_Bit():
+    N = 9       # 1 0 0 1
+    i = 1       # 1 0 1 1 <- Expected Output
+
+    return (N | (1 << i))   # 1 0 0 1 || ( ... 0 0 0 0 1 << 1) -> 1 0 1 1
+
+# ---------------------------------------------------------------------------------------------------
+# Given a number N and an ith index, Clear the ith bit entirely from the Given number (if 1 to 0, if 0 it stays as is) 
+#       and return the new number
+
+def Clear_ith_Bit():
+    N = 24     # 1 1 0 0 0 -> 1 0 0 0 0 
+    i = 3
+                                 # ~ <- Not Operator flips all the set bits to 0 and 0's to 1
+    return (N & (~(1 << i)))     # (1 << i) <- this creates mask which have 1 in the ith position and others stay as 0
+
+# ---------------------------------------------------------------------------------------------------
+# Given a number N and an ith index, Toggling the ith Bit - means just flip the ith bit and return the new number
+
+def Toggle_ith_bit():
+    N = 25    # 1 1 0 0 1
+    i = 1
+
+    return (N ^ (1 << i))
+
+# ---------------------------------------------------------------------------------------------------
+# Given a number N, Remove the last Set bit , for example - 1 1 1 0 (14) -> 1 1 0 0 (12)
+
+def remove_last_Set_bit():
+    N = 40      #   1 0 1 0 0 0 -> 1 0 0 0 0 0  
+
+    return (N & (N - 1))    # 1 0 1 0 0 0    &&    1 0 0 1 1 1   =   1 0 0 0 0 0 
+
+# ---------------------------------------------------------------------------------------------------
+# Given a number N, check if the number is power of 2 or not
+
+def check_num_is_power_of_twoOrNot():
+    N = 13
+
+    if (N & (N - 1)) == 0:          # 32 = 1 0 0 0 0 0  &&  (32 - 1) = 0 1 1 1 1 1   => 0 0 0 0 0 0
+        return f"yes, {N} is a power of 2"
+    else:
+        return f"No, {N} is not a power of 2"
+
+# ---------------------------------------------------------------------------------------------------
+# Given a number N, Count and Return the number of set bits in that number
+
+def count_number_of_set_bits():
+    N = 29          # 1 1 1 0 1 -> return 4
+
+    count = 0
+    while N > 1:
+        # if N % 2 == 1:    <- Mathematical Answer
+        #     count += 1
+        # N = N // 2
+
+        count += N & 1    # <- Bit Manipulation Answer
+        N = N >> 1
+
+    if N == 1:
+        count += 1
+    return count
+                                        # Better Approach   |    Time - O(no. of set bits)
+def count_number_of_set_bits_by_Right_bit_elemination():
+    N = 32
+
+    count = 0
+    while N != 0:
+        N = (N & (N - 1))
+        count += 1
+
+    return count
+
+# ---------------------------------------------------------------------------------------------------
+
+
+print(count_number_of_set_bits_by_Right_bit_elemination())

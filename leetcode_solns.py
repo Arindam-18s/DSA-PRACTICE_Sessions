@@ -5495,9 +5495,33 @@ class Solution:
         return result
 
 # -----------------------------------------------------------------------------------------------------------------
+# 2088. Count Fertile Pyramids in a Land - DP ON Grids / Time - O(m * n), Space - O(m * n)
 
+class Solution:
+    def countInvertedPyramid(self, grid):
+        rows, cols = len(grid), len(grid[0])
+        result = 0
 
+        for i in range(1, rows):
+            for j in range(cols):
+                if grid[i][j] and grid[i - 1][j]:
+                    left = grid[i - 1][j - 1] if j > 0 else 0
+                    right = grid[i - 1][j + 1] if j + 1 < cols else 0
+                    grid[i][j] = min(left, right) + 1
+                    result += grid[i][j] - 1
+        return result
 
+    def countPyramids(self, grid: list[list[int]]) -> int:
+        original_grid = [row[:] for row in grid]
+        inverted_grid = [row[:] for row in reversed(grid)]
+        
+        result = self.countInvertedPyramid(original_grid)
+        result += self.countInvertedPyramid(inverted_grid)
+        return result
+
+# -----------------------------------------------------------------------------------------------------------------
+
+        
 
 
 
