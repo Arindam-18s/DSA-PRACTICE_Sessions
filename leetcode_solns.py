@@ -333,7 +333,7 @@ class Solution(object):
 
         return dummy.next
 
-# ------------------------------------------------- 
+# ---------------------------------------------------------------------------------------------------
 # leetcode - 78. Subsets
 
 class Solution:
@@ -355,7 +355,23 @@ class Solution:
         dfs(0)
         return result
 
-# ------------------------------------------------- 
+              # Time - n * 2^n      Space - 2^n * n     |    POWER SET using Bit Manipulation
+class Solution:
+    def subsets(self, nums: list[int]) -> list[list[int]]:        
+        arr = [1, 2, 3, 4]          # [[], [1], [2], [1, 2], [3], [1, 3], [2, 3], [1, 2, 3], [4], [1, 4], [2, 4], [1, 2, 4], [3, 4], [1, 3, 4], [2, 3, 4], [1, 2, 3, 4]]
+        subsets = 1 << len(arr)     # like - for 3 elements, no. of subsets will be 2^3 = 8
+        print(subsets)              # 16
+        new = []
+
+        for num in range(subsets):
+            curr_subset = []            # temp subset
+            for i in range(len(arr)):
+                if num & ( 1 << i ):    #  checking if the ith bit is set or not
+                    curr_subset.append(arr[i])
+            new.append(curr_subset)
+        print(new)
+
+# -------------------------------------------------------------------------------------------------- 
 # 3536. Maximum Product of Two Digits 
 
 class Solution:
@@ -2938,13 +2954,18 @@ for i, char in enumerate(s):
 
 nums = [4,1,2,1,2]
                 # Better Approach - Time Complexity: O(N), Space Col - O(N)
-freq = {}
-for n in nums:
-    if n not in freq:
-        freq[n] = 1
-    elif n in freq:
-        del freq[n]
-# print(next(iter(freq)))
+class Solution:
+    def singleNumber(self, nums: list[int]) -> int:
+        store_map = {}
+        for i in range(len(nums)):
+            if nums[i] not in store_map:
+                store_map[nums[i]] = 1
+            else:
+                store_map[nums[i]] += 1
+
+        for num, i in store_map.items():
+            if i == 1:
+                return num
 
                 # Optimal Approach - Using XOR Logic -  Time Complexity: O(N), Space Col - O(1)
 class Solution:             
@@ -5520,9 +5541,41 @@ class Solution:
         return result
 
 # -----------------------------------------------------------------------------------------------------------------
-
+# 1961. Check If String Is a Prefix of Array - Given a string s and an array of strings words, determine whether s 
+      # is a prefix string of words. A string s is a prefix string of words if s can be made by concatenating the 
+      # first k strings in words for some positive k no larger than words.length. Return true if s is a prefix string 
+                                                                                      # of words, or false otherwise.
+class Solution:
+    s = "iloveleetcide"
+    words = ["i", "love", "leetocde", "apples"]
+    def isPrefixString(self, s: str, words: list[str]) -> bool:
+        pref = ""
+        for word in words:
+            pref += word
+            if pref == s:
+                return True
+            if len(pref) > len(s):
+                return False
+        return False
         
+# -----------------------------------------------------------------------------------------------------------------
+# 2220. Minimum Bit Flips to Convert Number - A bit flip of a number x is choosing a bit in the binary 
+      # representation of x and flipping it from either 0 to 1 or 1 to 0. Given two integers start and goal, 
+      # return the minimum number of bit flips to convert start to goal.
 
+class Solution:
+    def count_no_of_set_bits(self, num):
+        count = 0
+        while num != 0:
+            num = num & (num - 1)
+            count += 1
+        return count
+
+    def minBitFlips(self, start: int, goal: int) -> int:
+        set_bits_check = start ^ goal
+        return self.count_no_of_set_bits(set_bits_check)
+
+# ---------------------------------------------------------------------------------------------------
 
 
 

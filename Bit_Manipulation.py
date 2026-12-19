@@ -166,6 +166,42 @@ def count_number_of_set_bits_by_Right_bit_elemination():
     return count
 
 # ---------------------------------------------------------------------------------------------------
+# 2220. Minimum Bit Flips to Convert Number - A bit flip of a number x is choosing a bit in the binary 
+      # representation of x and flipping it from either 0 to 1 or 1 to 0. Given two integers start and goal, 
+      # return the minimum number of bit flips to convert start to goal.
+                                # Time - O(log(start ^ goal)), Space - O(1)
+class Solution:
+    def count_no_of_set_bits(self, num):
+        count = 0
+        while num != 0:
+            num = num & (num - 1)
+            count += 1
+        return count
+
+    def minBitFlips(self, start: int, goal: int) -> int:
+        set_bits_check = start ^ goal
+        return self.count_no_of_set_bits(set_bits_check)
+
+# ---------------------------------------------------------------------------------------------------
+# 78. Subsets - Given an integer array nums of unique elements, return all possible subsets (the power set).
+              # The solution set must not contain duplicate subsets. Return the solution in any order.
+              # Time - n * 2^n      Space - 2^n * n     |    POWER SET
+class Solution:
+    def subsets(self, nums: list[int]) -> list[list[int]]:        
+        arr = [1, 2, 3, 4]          # [[], [1], [2], [1, 2], [3], [1, 3], [2, 3], [1, 2, 3], [4], [1, 4], [2, 4], [1, 2, 4], [3, 4], [1, 3, 4], [2, 3, 4], [1, 2, 3, 4]]
+        subsets = 1 << len(arr)     # like - for 3 elements, no. of subsets will be 2^3 = 8
+        print(subsets)              # 16
+        new = []
+
+        for num in range(subsets):
+            curr_subset = []            # temp subset
+            for i in range(len(arr)):
+                if num & ( 1 << i ):    #  checking if the ith bit is set or not
+                    curr_subset.append(arr[i])
+            new.append(curr_subset)
+        print(new)
+
+# ---------------------------------------------------------------------------------------------------
 
 
-print(count_number_of_set_bits_by_Right_bit_elemination())
+# print(count_number_of_set_bits_by_Right_bit_elemination())
