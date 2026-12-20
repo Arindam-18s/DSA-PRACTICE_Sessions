@@ -2977,6 +2977,27 @@ class Solution:
         return single_num
 
 #---------------------------------------------------------------------------------------------------
+# 137. Single Number II -  Given an integer array nums where every element appears three times except for one, 
+            # which appears exactly once. Find the single element and return it. must implement a solution with 
+            # a linear runtime complexity and use only constant extra space.
+
+class Solution:             # Time: O(32 * n) = O(n)        |       Space - O(1)
+    def singleNumber(self, nums: list[int]) -> int:
+        our_number = 0
+        for bitIndex in range(32):
+            cnt_of_set_bits = 0
+            for i in range(len(nums)):
+                if nums[i] & (1 << bitIndex):
+                    cnt_of_set_bits += 1
+            if cnt_of_set_bits % 3 == 1:        # cause we wanna skip number with 3 occurances
+                our_number = our_number | (1 << bitIndex)
+                
+        # Convert unsigned 32-bit result to signed 32-bit int - cause python treates 31st bit differently than other langs
+        if our_number >= (1 << 31):
+            our_number -= (1 << 32)
+        return our_number
+    
+#---------------------------------------------------------------------------------------------------
 # 921. Return the minimum number of moves required to make s valid. -- s = "()))(("  Output - 4
                     # Time - O(n), Space - O(1)
 s = "()))(("
@@ -5576,8 +5597,25 @@ class Solution:
         return self.count_no_of_set_bits(set_bits_check)
 
 # ---------------------------------------------------------------------------------------------------
+# 2104. Sum of Subarray Ranges - given an integer array nums. The range of a subarray of nums is the difference 
+        # between the largest and smallest element in the subarray.Return the sum of all subarray ranges of nums.
+        # A subarray is a contiguous non-empty sequence of elements within an array.
 
+class Solution:
+    def subArrayRanges(self, nums: list[int]) -> int:
+        n = len(nums)
+        total = 0
+        for i in range(n):
+            cur_min = cur_max = nums[i]
+            for j in range(i, -1, -1):
+                if nums[j] < cur_min:
+                    cur_min = nums[j]
+                if nums[j] > cur_max:
+                    cur_max = nums[j]
+                total += cur_max - cur_min
+        return total
 
+# ---------------------------------------------------------------------------------------------------
 
 
 

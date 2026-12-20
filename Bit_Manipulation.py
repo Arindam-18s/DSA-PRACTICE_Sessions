@@ -201,7 +201,27 @@ class Solution:
             new.append(curr_subset)
         print(new)
 
-# ---------------------------------------------------------------------------------------------------
+#---------------------------------------------------------------------------------------------------
+# 137. Single Number II -  Given an integer array nums where every element appears three times except for one, 
+            # which appears exactly once. Find the single element and return it. must implement a solution with 
+            # a linear runtime complexity and use only constant extra space.
 
+class Solution:             # Time: O(32 * n) = O(n)        |       Space - O(1)
+    def singleNumber(self, nums: list[int]) -> int:
+        our_number = 0
+        for bitIndex in range(32):
+            cnt_of_set_bits = 0
+            for i in range(len(nums)):
+                if nums[i] & (1 << bitIndex):
+                    cnt_of_set_bits += 1
+            if cnt_of_set_bits % 3 == 1:        # cause we wanna skip number with 3 occurances
+                our_number = our_number | (1 << bitIndex)
+                
+        # Convert unsigned 32-bit result to signed 32-bit int - cause python treates 31st bit differently than other langs
+        if our_number >= (1 << 31):
+            our_number -= (1 << 32)
+        return our_number
+    
+#---------------------------------------------------------------------------------------------------
 
 # print(count_number_of_set_bits_by_Right_bit_elemination())

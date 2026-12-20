@@ -202,6 +202,24 @@ if __name__ == "__main__":
     fibonacci(4)
 
 # --------------------------------------------------------------------------------------------------
+# Problem - Printing All the Subarrays of a given array, subarrays are warray, which only have consecutive elements
+                            # like - [1, 2, 3] -> [[1], [1, 2], [2], [1, 2, 3], [2, 3], [3]]
+def rec(arr, i, j, output):
+    if i == len(arr):
+        # output.append(arr[j:i + 1])
+        return output
+    if j > i:
+        rec(arr, i + 1, 0, output)
+    else:
+        output.append(arr[j:i + 1])
+        rec(arr, i, j + 1, output)
+    return output
+
+if __name__ == "__main__":
+    arr = [1, 2, 3]
+    all = rec(arr, 0, 0, [])
+
+# --------------------------------------------------------------------------------------------------
 # LeetCode - 78 - Subset I - Pinting all the subsets of a given Array /List  - Timecol -> O((2^n) x n)
 
 from typing import List
