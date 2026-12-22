@@ -2982,7 +2982,7 @@ class Solution:
             # a linear runtime complexity and use only constant extra space.
 
 class Solution:             # Time: O(32 * n) = O(n)        |       Space - O(1)
-    def singleNumber(self, nums: list[int]) -> int:
+    def singleNumberII(self, nums: list[int]) -> int:
         our_number = 0
         for bitIndex in range(32):
             cnt_of_set_bits = 0
@@ -2996,7 +2996,60 @@ class Solution:             # Time: O(32 * n) = O(n)        |       Space - O(1)
         if our_number >= (1 << 31):
             our_number -= (1 << 32)
         return our_number
+
+                                                # Sorting Approach - Time - O(N log N) + O(N / 3)  | Space - O(1)
+    def singleNumberII_sortSoln(self, nums:List[int]) -> int:
+        nums.sort()
+        for i in range(1, len(nums), 3):
+            if nums[i] != nums[i - 1]:
+                return nums[i - 1]
+        return nums[len(nums) - 1]
+
+                                                # Optimal Bucket Soln. - Time  -  O(N)  |  Space - O(1)
+    def singleNumberII_bucketSoln(self, nums:List[int]) -> int:
+        ones = 0
+        twos = 0
+        for i in range(len(nums)):
+            ones = (ones ^ nums[i]) & ~twos
+            twos = (twos ^ nums[i]) & ~ones
+        return ones
     
+#---------------------------------------------------------------------------------------------------
+# 260. Single Number III - Given an integer array nums, in which exactly two elements appear only once 
+        # and all the other elements appear exactly twice. Find the two elements that appear only once. 
+        # You can return the answer in any order.  must write an algorithm that runs in linear runtime complexity and uses only constant extra space.
+
+class Solution:     # Map Soln. ,  Time - O(n log m) + m    |    Space - O(m)
+    def singleNumber(self, nums: list[int]) -> list[int]:
+        maps = {}
+        for i in range(len(nums)):
+            if nums[i] not in maps:
+                maps[nums[i]] = 1
+            else:
+                maps[nums[i]] += 1
+        ans = []
+        for num, freq in maps.items():
+            if freq < 2:
+                ans.append(num)
+        return ans
+
+                # Optimal Bit Manipulation and Xor bucket Approach - Tcol - O(2N)   |   Space - O(1)
+class Solution:
+    def singleNumber(self, nums: list[int]) -> list[int]:
+        xor_of_all = 0
+        for i in range(len(nums)):
+           xor_of_all ^= nums[i]
+
+        number_with_right_most_bit_set = xor_of_all ^ (xor_of_all & (xor_of_all - 1))
+
+        bucket1 = bucket2 = 0
+        for i in range(len(nums)):
+            if nums[i] & number_with_right_most_bit_set:
+                bucket1 ^= nums[i]
+            else:
+                bucket2 ^= nums[i]
+        return [bucket1, bucket2]
+
 #---------------------------------------------------------------------------------------------------
 # 921. Return the minimum number of moves required to make s valid. -- s = "()))(("  Output - 4
                     # Time - O(n), Space - O(1)
@@ -3064,6 +3117,19 @@ class Solution:
                 first_occ = val
                 break
         return first_occ
+
+                # Array Soln. with comparision of ord(char)
+class Solution:
+    def firstUniqChar(self, s: str) -> int:
+        arr = [0] * 26
+        for i in range(len(s)):
+            ch = s[i]
+            arr[ord(ch) - ord('a')] += 1
+        for i in range(len(s)):
+            ch = s[i]
+            if arr[ord(ch) - ord('a')] == 1:
+                return i
+        return -1
 
 #---------------------------------------------------------------------------------------------------
 # Given an integer n, return true if it is a power of two. Otherwise, return false. 
@@ -5615,9 +5681,64 @@ class Solution:
                 total += cur_max - cur_min
         return total
 
+# ----------------------------------------------------------------------------------------------------------------------
+# 3545. Minimum Deletions for At Most K Distinct Characters - given a string s consisting of lowercase English letters, 
+        # and an integer k. Your task is to delete some (possibly none) of the characters in the string so that the number 
+        # of distinct characters in the resulting string is at most k. Return the minimum number of deletions required 
+                                                                                                    # to achieve this.
+class Solution:
+    def minDeletion(self, s: str, k: int) -> int:
+        nums_map = sorted(Counter(s).values())
+        our_k = len(nums_map)
+        if our_k <= k:
+            return 0
+        
+        no_of_deletions = 0
+        i = 0
+        while our_k > k:
+            no_of_deletions += nums_map[i]
+            our_k -= 1
+            i += 1
+        return no_of_deletions
+
+# ---------------------------------------------------------------------------------------------------
+# 29. Divide Two Integers - Given two integers dividend and divisor, divide two integers without using multiplication, 
+        # division, and mod operator. Return the quotient after dividing dividend by divisor.
+
+class Solution:     
+    def divide(self, dividend: int, divisor: int) -> int:       # Time - O(log n ** 2)    |    Space - O(1)
+        INT_MAX = (1 << 31) - 1       #  2147483647
+        INT_MIN = -(1 << 31)          # -2147483648
+
+        if dividend == divisor:
+            return 1
+        sign_flag = True              # initially assuming the answer is Positive
+        if (dividend < 0 and divisor >= 0):
+            sign_flag = False
+        elif (dividend >= 0 and divisor < 0):
+            sign_flag = False
+
+        divid = abs(dividend)
+        divis = abs(divisor)
+        ans = 0
+
+        while (divid >= divis):
+            count = 0
+            while (divid >= (divis << count + 1)):     # (divisor << count + 1) => divisor * (2 ** (count+1))
+                count += 1
+            ans += 1 << count                          # 1 << count  =>  2 ** count
+            divid -= divis << count
+        
+        if ans >= (1 << 31) and sign_flag:
+            return INT_MAX
+        elif ans >= (1 << 31) and (not sign_flag):
+            return INT_MIN
+        
+        return ans if sign_flag else -ans
+
 # ---------------------------------------------------------------------------------------------------
 
-
+    
 
 
 

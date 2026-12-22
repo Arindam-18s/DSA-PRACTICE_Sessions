@@ -223,5 +223,132 @@ class Solution:             # Time: O(32 * n) = O(n)        |       Space - O(1)
         return our_number
     
 #---------------------------------------------------------------------------------------------------
+# 260. Single Number III - Given an integer array nums, in which exactly two elements appear only once 
+        # and all the other elements appear exactly twice. Find the two elements that appear only once. 
+        # You can return the answer in any order.  must write an algorithm that runs in linear runtime complexity and uses only constant extra space.
+
+class Solution:     # Optimal Bit Manipulation and Xor bucket Approach - Tcol - O(2N)   |   Space - O(1)
+    def singleNumber(self, nums: list[int]) -> list[int]:
+        xor_of_all = 0
+        for i in range(len(nums)):
+           xor_of_all ^= nums[i]
+
+        number_with_right_most_bit_set = xor_of_all ^ (xor_of_all & (xor_of_all - 1))
+
+        bucket1 = bucket2 = 0
+        for i in range(len(nums)):
+            if nums[i] & number_with_right_most_bit_set:
+                bucket1 ^= nums[i]
+            else:
+                bucket2 ^= nums[i]
+        return [bucket1, bucket2]
+
+#---------------------------------------------------------------------------------------------------
+# 1486. XOR Operation in an Array - You are given an integer n and an integer start. Define an array nums 
+      # where nums[i] = start + 2 * i (0-indexed) and n == nums.length. Return the bitwise XOR of all elements of nums
+
+class Solution:
+    def xorOperation(self, n: int, start: int) -> int:
+        nums = [None] * n
+        for i in range(len(nums)):
+            nums[i] = start + (2 * i)
+        curr_num = nums[0]
+        for i in range(1, len(nums)):
+            curr_num ^= nums[i]
+        return curr_num
+#---------------------------------------------------------------------------------------------------
+# Problem - Given an integer N, find find the XoR of all numbers from 1 to N
+
+class Solution:         # Most Intuitive Soln., But blows off python's time limit and Gives TLE
+    def findXOR_from_1_to_N(self, N: int) -> int:   # Time - O(n)   |    Space - O(1)
+        op = 0
+        for i in range(1, N + 1):
+            op ^= i
+        return op
+                        # Most Optimal Soln. prefix XOR trick
+                        # (XOR of 0...n) repeats in a clean 4-step cycle based on n % 4 ->
+                        # N = 1 -> 1          N = 5 -> 1          N = 9 -> 1
+                        # N = 2 -> 3          N = 6 -> 7
+                        # N = 3 -> 0          N = 7 -> 0
+                        # N = 4 -> 4          N = 8 -> 8
+                        # i.e.
+                        # if, n % 4 == 0 -> then the xor 1 to n is N itself    
+                        # if, n % 4 == 1 -> then the xor 1 to n is 1
+                        # if, n % 4 == 2 -> then the xor 1 to n is n + 1        
+                        # if, n % 4 == 3 -> then the xor 1 to n is 0
+                        
+    def findXOR_from_1_to_N_Optimal(self, N: int) -> int:
+        if N % 4 == 0:       # Time - O(1)   |    Space - O(1)
+            return N
+        elif N % 4 == 1:
+            return 1
+        elif N % 4 == 2:
+            return N + 1
+        else:
+            return 0
+
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# Similar Problem - XOR of Number Range - Given two integers l and r, find the bitwise XOR of all integers in 
+          # the range [l, r] (both inclusive).
+
+class Solution:         # Most Intuitive Soln., But blows off python's time limit and Gives TLE
+    def findXOR_in_range(self, l: int, r: int) -> int:   # Time - O(n)   |    Space - O(1)
+        # code here
+        op = 0
+        while l <= r:
+            op ^= l 
+            l += 1
+        return op
+
+                        # Most Optimal Soln. using prefix XOR trick
+    def findXOR_from_1_to_N_Optimal(self, N: int) -> int:
+        if N % 4 == 0:       # Time - O(1)   |    Space - O(1)
+            return N
+        elif N % 4 == 1:
+            return 1
+        elif N % 4 == 2:
+            return N + 1
+        else:
+            return 0 
+    def findXOR_in_range_Optimal(self, l: int, r: int) -> int:   # Time - O(1)   |    Space - O(1)
+        return self.findXOR_from_1_to_N_Optimal(l - 1) ^ self.findXOR_from_1_to_N_Optimal(r)
+
+#--------------------------------------------------------------------------------------------------------------------   
+# 29. Divide Two Integers - Given two integers dividend and divisor, divide two integers without using multiplication, 
+        # division, and mod operator. Return the quotient after dividing dividend by divisor.
+
+class Solution:
+    def divide(self, dividend: int, divisor: int) -> int:       # Time - O(log n ** 2)    |    Space - O(1)
+        INT_MAX = (1 << 31) - 1       #  2147483647
+        INT_MIN = -(1 << 31)          # -2147483648
+
+        if dividend == divisor:
+            return 1
+        sign_flag = True              # initially assuming the answer is Positive
+        if (dividend < 0 and divisor >= 0):
+            sign_flag = False
+        elif (dividend >= 0 and divisor < 0):
+            sign_flag = False
+
+        divid = abs(dividend)
+        divis = abs(divisor)
+        ans = 0
+
+        while (divid >= divis):
+            count = 0
+            while (divid >= (divis << count + 1)):     # (divisor << count + 1) => divisor * (2 ** (count+1))
+                count += 1
+            ans += 1 << count                          # 1 << count  =>  2 ** count
+            divid -= divis << count
+        
+        if ans >= (1 << 31) and sign_flag:
+            return INT_MAX
+        elif ans >= (1 << 31) and (not sign_flag):
+            return INT_MIN
+        
+        return ans if sign_flag else -ans
+
+# ---------------------------------------------------------------------------------------------------
 
 # print(count_number_of_set_bits_by_Right_bit_elemination())
+
