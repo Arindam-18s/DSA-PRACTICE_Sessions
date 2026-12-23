@@ -5701,6 +5701,30 @@ class Solution:
             i += 1
         return no_of_deletions
 
+                                    # 26 - size array, alphabet freq storing Easy Soln.
+    def minDeletion(self, s: str, k: int) -> int:
+        nums = [0] * 26      # Cause 26 alphabets
+
+        for i in range(len(s)):
+            nums[ord(s[i]) - ord('a')] += 1
+        print(nums)
+
+        nums.sort()
+        print(nums)
+
+        to_delete = len(nums) - k
+
+        if k == 0:
+            return sum(nums)
+        if to_delete <= 0:
+            return 0
+
+        deletions = 0
+        for i in range(to_delete):
+            deletions += nums[i]
+
+        return deletions
+
 # ---------------------------------------------------------------------------------------------------
 # 29. Divide Two Integers - Given two integers dividend and divisor, divide two integers without using multiplication, 
         # division, and mod operator. Return the quotient after dividing dividend by divisor.
@@ -5737,8 +5761,25 @@ class Solution:
         return ans if sign_flag else -ans
 
 # ---------------------------------------------------------------------------------------------------
-
+# 2262. Total Appeal of A String - The appeal of a string is the number of distinct characters found in the string.
+#       For example, the appeal of "abbca" is 3 because it has 3 distinct characters: 'a', 'b', and 'c'.
+#       Given a string s, return the total appeal of all of its substrings.
+#       A substring is a contiguous sequence of characters within a string.
     
+class Solution:
+    def appealSum(self, s: str) -> int:
+        n = len(s)
+        appeal = 0
+        last_seen_for_each_char = [-1] * 26 
+
+        for i in range(n):
+            char_idx_in_alpha_order = ord('a') - ord(s[i])
+            last_seen_curr = last_seen_for_each_char[char_idx_in_alpha_order]
+            appeal += (i - last_seen_curr) * (n - i)
+            last_seen_for_each_char[char_idx_in_alpha_order] = i
+        return appeal
+
+# ---------------------------------------------------------------------------------------------------
 
 
 

@@ -1,11 +1,23 @@
-class Solution:
-    def findXOR(self, l: int, r: int) -> int:
-        # code here
-        op = 0
-        while l <= r:
-            op ^= l 
-            l += 1
-        return op
+# def rec(s, i, j):
+#     if i == len(s):
+#         return 0
 
-sol = Solution()
-print(sol.findXOR(5, 9))
+#     if j > i:
+#         return rec(s, i + 1, 0)
+#     else:
+#         curr = set(s[j:i + 1])
+#         print(curr)
+#     return len(curr) + rec(s, i, j+1)
+
+if __name__ == "__main__":
+    s = "abbca"
+    n = len(s)
+    appeal = 0
+    last_seen_for_each_char = [-1] * 26 
+
+    for i in range(n):
+        char_idx_in_alpha_order = ord('a') - ord(s[i])
+        last_seen_curr = last_seen_for_each_char[char_idx_in_alpha_order]
+        appeal += (i - last_seen_curr) * (n - i)
+        last_seen_for_each_char[char_idx_in_alpha_order] = i
+    print(appeal)
