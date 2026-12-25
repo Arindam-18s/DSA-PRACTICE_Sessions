@@ -1,3 +1,18 @@
+def rec(N):
+    if N <= 0:
+        return
+    
+    rec(N - 1)          # Head Recursion  - where the operations are done after the recursion call
+    print(N)
+
+def rec2(N):
+    if N == 0:
+        return
+     
+    print(N)
+    return rec2(N - 1)  # Tail Recursion  - whern the recursion call is the final operation 
+
+# ----------------------------------------------------------------------------------------------
 def print_name(i, n):
     if i > 5:
         return
@@ -202,7 +217,7 @@ if __name__ == "__main__":
     fibonacci(4)
 
 # --------------------------------------------------------------------------------------------------
-# Problem - Printing All the Subarrays of a given array, subarrays are warray, which only have consecutive elements
+# Problem - Printing All the Subarrays of a given array, subarrays are array, which only have consecutive elements
                             # like - [1, 2, 3] -> [[1], [1, 2], [2], [1, 2, 3], [2, 3], [3]]
 def rec(arr, i, j, output):
     if i == len(arr):

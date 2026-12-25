@@ -5780,9 +5780,30 @@ class Solution:
         return appeal
 
 # ---------------------------------------------------------------------------------------------------
+# 319. Bulb Switcher - There are n bulbs that are initially off. You first turn on all the bulbs, 
+#      then you turn off every second bulb. On the third round, you toggle every third bulb 
+#      (turning on if it's off or turning off if it's on). For the ith round, you toggle every i bulb. 
+#      For the nth round, you only toggle the last bulb. Return the number of bulbs that are on after n rounds
 
+class Solution:
+    def bulbSwitch_Brute(self, n: int) -> int:   
+        n = 13
+        array = [0] * (n + 1)
 
+        for i in range(1, n + 1):
+            for j in range(i, n + 1, i):
+                array[j] = 1 - array[j]
 
+        return sum(array)
+
+                # Each bulb starts off (0), so after all rounds, a bulb is on (1) if and only if it was 
+                # toggled an odd number of times. Factors come in pairs (a, b) where a * b = k
+                # For 12: (1, 12), (2, 6), (3, 4)$ → 6 divisors (even) → ends off.
+                # For  9: (1, 9) , (3, 3) → 3 divisors (odd) → ends on.
+    def bulbSwitch_Optimal(self, n: int) -> int:
+        return math.isqrt(n)
+
+# ---------------------------------------------------------------------------------------------------
 
 
 

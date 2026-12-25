@@ -1,23 +1,17 @@
-# def rec(s, i, j):
-#     if i == len(s):
-#         return 0
+def rec(N):
+    if N <= 0:
+        return
+    
+    rec(N - 1)          # Head Recursion  - where the operations are done after the recursion call
+    print(N)
 
-#     if j > i:
-#         return rec(s, i + 1, 0)
-#     else:
-#         curr = set(s[j:i + 1])
-#         print(curr)
-#     return len(curr) + rec(s, i, j+1)
+def rec2(N):
+    if N == 0:
+        return
+     
+    print(N)
+    return rec2(N - 1)  # Tail Recursion  - whern the recursion call is the final operation 
+
 
 if __name__ == "__main__":
-    s = "abbca"
-    n = len(s)
-    appeal = 0
-    last_seen_for_each_char = [-1] * 26 
-
-    for i in range(n):
-        char_idx_in_alpha_order = ord('a') - ord(s[i])
-        last_seen_curr = last_seen_for_each_char[char_idx_in_alpha_order]
-        appeal += (i - last_seen_curr) * (n - i)
-        last_seen_for_each_char[char_idx_in_alpha_order] = i
-    print(appeal)
+    rec2(5)
