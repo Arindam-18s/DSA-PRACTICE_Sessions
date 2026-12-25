@@ -13,6 +13,27 @@ def rec2(N):
     return rec2(N - 1)  # Tail Recursion  - whern the recursion call is the final operation 
 
 # ----------------------------------------------------------------------------------------------
+            # Sum of Digits - Head Recursion
+def rec(N):
+    if N == 0:
+        return 0
+    sum = N % 10 + rec(N // 10)
+    return sum
+
+            # Product of Digits - Head Recursion
+def rec(N):
+    if N == 0:
+        return 1
+    sum = N % 10 * rec(N // 10)
+    return sum
+
+            # Reversing a number
+def rec(N, rev):
+    if N == 0:
+        return rev
+    rev = (rev * 10) + (N % 10)
+    return rec(N // 10, rev)
+# ----------------------------------------------------------------------------------------------
 def print_name(i, n):
     if i > 5:
         return

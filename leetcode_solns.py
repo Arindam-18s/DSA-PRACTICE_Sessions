@@ -4080,6 +4080,7 @@ def tests():
 # --------------------------------------------------------------------------------------------------
 # 50. Pow(x, n) - Implement pow(x, n), which calculates x raised to the power n (i.e., xn). 
                 # -100.0 < x < 100.0 | -231 <= n <= 231-1 | -104 <= xn <= 104
+
 class Solution:                 # Exponentiation by Squaring - Tcol - O(logN) - Iterative Approach
     def myPow(self, x: float, n: int) -> float:
         exp = abs(n)            # Handle the negative exponent case using the absolute value
@@ -4089,7 +4090,7 @@ class Solution:                 # Exponentiation by Squaring - Tcol - O(logN) - 
                 ans *= x
             x *= x
             exp //= 2           # Use integer division to reduce the exponent
-# Invert exactly once at the end if n was originally negative
+                                # Invert exactly once at the end if n was originally negative
         if n < 0:
             return 1.0 / ans
         return ans
@@ -4109,6 +4110,21 @@ class Solution:                 # Exponentiation by Squaring - Tcol - O(logN) - 
         if n < 0:                             # 2. Invert exactly once at the very end if n was negative
             return 1.0 / result
         return result
+
+                    # Recursive Binary Exponenciation Soln. ,  Time - O(Log N),  Space - Auxiliary (O(Log N))
+class Solution:
+    def solvePow(self, x, n):
+        if n == 0:
+            return 1
+        if n < 0:
+            return 1 / self.solvePow(x, -n)
+        if n % 2 == 0:
+            return self.solvePow(x * x, n/2)
+        else:
+            return x * self.solvePow(x * x, (n-1)/2)
+    
+    def myPow(self, x: float, n: int) -> float:
+        return self.solvePow(x, n)
 
 #---------------------------------------------------------------------------------------------------
 # 4097. Minimum Value of Merged Integers©leetcode - Given an even-length array nums:
@@ -5804,8 +5820,55 @@ class Solution:
         return math.isqrt(n)
 
 # ---------------------------------------------------------------------------------------------------
+# 225. Implement Stack using Queues - Implement a last-in-first-out (LIFO) stack using only two queues. 
+#      The implemented stack should support all the functions of a normal stack (push, top, pop, and empty).
+#      Implement the MyStack class:
+#          void push(int x) Pushes element x to the top of the stack.
+#          int pop() Removes the element on the top of the stack and returns it.
+#          int top() Returns the element on the top of the stack.
+#          boolean empty() Returns true if the stack is empty, false otherwise.
+
+class MyStack:
+    def __init__(self):
+        self.Q = deque()
+
+    def push(self, x: int) -> None:
+        self.Q.append(x)
+
+    def pop(self) -> int:
+        if not self.Q:
+            return None
+        i = len(self.Q)
+        while i > 1:
+            front_el = self.Q.popleft()
+            self.Q.append(front_el)
+            i -= 1
+        return self.Q.popleft()
+
+    def top(self) -> int:
+        if not self.Q:
+            return None
+        for _ in range(len(self.Q) - 1):
+            self.Q.append(self.Q.popleft())
+        res = self.Q[0]
+        self.Q.append(self.Q.popleft())
+        return res
+
+    def empty(self) -> bool:
+        if not self.Q:
+            return True
+        else:
+            return False
 
 
+# Your MyStack object will be instantiated and called as such:
+# obj = MyStack()
+# obj.push(x)
+# param_2 = obj.pop()
+# param_3 = obj.top()
+# param_4 = obj.empty()
+
+# ---------------------------------------------------------------------------------------------------
 
 
 
